@@ -1,0 +1,1580 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Zähler" />
+  <meta name="theme-color" content="#1B365D" />
+  <title>Zählererfassung</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png" />
+  <link rel="icon" type="image/png" sizes="180x180" href="icon-180.png" />
+  <style>
+    :root {
+      --primary: #1B365D;
+      --primary-light: #2A4D80;
+      --accent: #16A34A;
+      --bg: #F1F5F9;
+      --card: #FFFFFF;
+      --text: #0F172A;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --input-bg: #F8FAFC;
+      --warn-bg: #FEF3C7;
+      --warn-text: #92400E;
+      --err-bg: #FEE2E2;
+      --err-text: #991B1B;
+      --ok-bg: #DCFCE7;
+      --ok-text: #166534;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+      --radius: 14px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0B1220;
+        --card: #151F32;
+        --text: #F1F5F9;
+        --muted: #94A3B8;
+        --border: #263248;
+        --input-bg: #0F172A;
+        --warn-bg: #451A03;
+        --warn-text: #FCD34D;
+        --err-bg: #450A0A;
+        --err-text: #FCA5A5;
+        --ok-bg: #052E16;
+        --ok-text: #86EFAC;
+        --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: calc(96px + env(safe-area-inset-bottom));
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--primary);
+      color: #FFFFFF;
+      padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .header-title h1 {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+
+    .header-sub {
+      font-size: 12px;
+      opacity: 0.85;
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      background: #4ADE80;
+    }
+    .status-dot.offline { background: #FBBF24; }
+    .status-dot.error { background: #F87171; }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.14);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 10px;
+      width: 38px;
+      height: 38px;
+      font-size: 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .icon-btn:active { opacity: 0.7; }
+
+    main {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 12px 14px 16px;
+    }
+
+    .banner {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .banner.info {
+      background: rgba(27, 54, 93, 0.1);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 4px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 6px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    .seg-btn.active {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+    .badge {
+      background: #EF4444;
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 99px;
+      margin-left: 2px;
+    }
+
+    .meta-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    input[type="date"],
+    input[type="text"],
+    input[type="url"],
+    input[type="password"],
+    textarea {
+      width: 100%;
+      font-size: 16px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--input-bg);
+      color: var(--text);
+      font-family: inherit;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+    input:focus, textarea:focus {
+      outline: 2px solid var(--primary-light);
+      outline-offset: -1px;
+    }
+
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill {
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin: 14px 4px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .collapse-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 12px 0 10px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+    }
+
+    .meter-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow);
+    }
+    .meter-card.has-error { border-color: #EF4444; }
+    .meter-card.has-warn { border-color: #F59E0B; }
+
+    .meter-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .meter-name {
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .unit-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 99px;
+      white-space: nowrap;
+    }
+
+    .meter-prev {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 9px;
+      line-height: 1.35;
+    }
+
+    .input-row {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+    }
+
+    .meter-input-wrap {
+      position: relative;
+      flex: 1;
+    }
+
+    .meter-input {
+      width: 100%;
+      font-size: 19px;
+      font-weight: 600;
+      padding: 11px 48px 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--input-bg);
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+    .meter-input::placeholder {
+      font-weight: 400;
+      color: var(--muted);
+      opacity: 0.6;
+    }
+
+    .input-unit {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .photo-btn {
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      border-radius: 10px;
+      width: 48px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .photo-btn.has-photo {
+      background: var(--ok-bg);
+      border-color: var(--accent);
+    }
+
+    .delta-row {
+      margin-top: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 9px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .delta-ok { background: var(--ok-bg); color: var(--ok-text); }
+    .delta-warn { background: var(--warn-bg); color: var(--warn-text); }
+    .delta-err { background: var(--err-bg); color: var(--err-text); }
+
+    .swap-check {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-top: 6px;
+      cursor: pointer;
+      color: var(--err-text);
+    }
+    .swap-check input { width: 16px; height: 16px; margin: 0; }
+
+    .thumb-wrap {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--input-bg);
+      padding: 6px 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .thumb-wrap img {
+      width: 46px;
+      height: 46px;
+      object-fit: cover;
+      border-radius: 6px;
+    }
+    .thumb-meta {
+      flex: 1;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .thumb-del {
+      border: none;
+      background: var(--err-bg);
+      color: var(--err-text);
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .footer-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 25;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
+      box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.08);
+    }
+    .footer-inner {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .btn-primary {
+      width: 100%;
+      border: none;
+      background: var(--primary);
+      color: #FFFFFF;
+      font-size: 16px;
+      font-weight: 700;
+      padding: 14px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-primary:active:not(:disabled) { opacity: 0.85; }
+
+    .btn-secondary {
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 10px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .btn-danger {
+      border: 1px solid #FCA5A5;
+      background: var(--err-bg);
+      color: var(--err-text);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .history-table th {
+      text-align: left;
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 6px 4px;
+      border-bottom: 1px solid var(--border);
+    }
+    .history-table td {
+      padding: 8px 4px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    .history-table td.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .queue-item {
+      padding: 10px;
+      border-radius: 10px;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+    @media (min-width: 560px) {
+      .modal-backdrop { align-items: center; }
+    }
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--card);
+      color: var(--text);
+      border-radius: 18px;
+      padding: 18px;
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+    .modal h2 {
+      margin: 0 0 6px;
+      font-size: 18px;
+      color: var(--text);
+    }
+    .modal p {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0 0 12px;
+      line-height: 1.45;
+    }
+
+    .toast {
+      position: fixed;
+      top: calc(74px + env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      background: #0F172A;
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+
+    .hidden { display: none !important; }
+    .row-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .row-actions > * { flex: 1; }
+    .small { font-size: 12px; color: var(--muted); }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-row">
+    <div class="header-title">
+      <h1 id="appTitle">Zählererfassung</h1>
+      <div class="header-sub">
+        <span id="statusDot" class="status-dot"></span>
+        <span id="statusText">Bereit</span>
+      </div>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button class="icon-btn" id="btnRefresh" title="Aktualisieren" aria-label="Aktualisieren">↻</button>
+      <button class="icon-btn" id="btnSettings" title="Einstellungen" aria-label="Einstellungen">⚙️</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div id="setupBanner" class="banner hidden">
+    <span>Bitte zuerst den Setup-Link oder API-URL &amp; PIN hinterlegen.</span>
+    <button class="btn-secondary" style="padding:6px 10px; font-size:12px;" onclick="openSettings()">Einrichten</button>
+  </div>
+
+  <div id="iosHint" class="banner info hidden">
+    <span>📲 Tipp: In Safari <b>Teilen → Zum Home-Bildschirm</b> wählen für Vollbild ohne Adressleiste.</span>
+    <button class="icon-btn" style="color:var(--muted); background:transparent; width:28px; height:28px; font-size:14px;" onclick="dismissIosHint()">✕</button>
+  </div>
+
+  <div class="segmented" role="tablist">
+    <button class="seg-btn active" data-tab="keller" onclick="switchTab('keller')">🏠 Keller</button>
+    <button class="seg-btn" data-tab="wohnung" onclick="switchTab('wohnung')">🔑 Wohnung</button>
+    <button class="seg-btn" data-tab="verlauf" onclick="switchTab('verlauf')">📋 Verlauf <span id="queueBadge" class="badge hidden">0</span></button>
+  </div>
+
+  <!-- TAB: KELLER -->
+  <section id="tab-keller">
+    <div class="meta-card">
+      <div class="meta-grid">
+        <div>
+          <label class="field-label" for="datumKeller">Ablesedatum</label>
+          <input type="date" id="datumKeller" />
+        </div>
+        <div>
+          <span class="field-label">Anlass</span>
+          <div class="pills" id="anlassKeller">
+            <button type="button" class="pill active" data-val="Ablesung">Ablesung</button>
+            <button type="button" class="pill" data-val="Jahreswechsel">Jahreswechsel</button>
+            <button type="button" class="pill" data-val="Übergabe">Übergabe</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">Zentralzähler</div>
+    <div id="kellerMeters"></div>
+
+    <button type="button" class="collapse-btn" id="toggleWohnungStrom" onclick="toggleKellerStrom()">
+      <span>⚡ Wohnungs-Stromzähler im Keller</span>
+      <span id="kellerStromArrow">▾</span>
+    </button>
+    <div id="kellerStromWrap" class="hidden"></div>
+  </section>
+
+  <!-- TAB: WOHNUNG -->
+  <section id="tab-wohnung" class="hidden">
+    <div class="meta-card">
+      <div class="meta-grid">
+        <div>
+          <span class="field-label">Wohneinheit</span>
+          <div class="pills" id="unitPills"></div>
+        </div>
+        <div>
+          <label class="field-label" for="datumWohnung">Ablesedatum</label>
+          <input type="date" id="datumWohnung" />
+        </div>
+        <div>
+          <span class="field-label">Anlass</span>
+          <div class="pills" id="anlassWohnung">
+            <button type="button" class="pill active" data-val="Ablesung">Ablesung</button>
+            <button type="button" class="pill" data-val="Jahreswechsel">Jahreswechsel</button>
+            <button type="button" class="pill" data-val="Übergabe">Übergabe</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title" id="wohnungSectionTitle">Zähler</div>
+    <div id="wohnungMeters"></div>
+  </section>
+
+  <!-- TAB: VERLAUF / OFFLINE -->
+  <section id="tab-verlauf" class="hidden">
+    <div class="meta-card">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+        <div>
+          <div style="font-weight:700; font-size:15px;">Offline-Warteschlange</div>
+          <div class="small" id="queueSummary">Keine offenen Übertragungen</div>
+        </div>
+        <button class="btn-secondary" id="btnSyncNow" onclick="syncQueue()">Jetzt senden</button>
+      </div>
+      <div id="queueList" style="margin-top:10px;"></div>
+    </div>
+
+    <div class="meta-card">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
+        <div>
+          <div style="font-weight:700; font-size:15px;">Letzte Zählerstände</div>
+          <div class="small" id="lastSyncInfo">Noch nicht aktualisiert</div>
+        </div>
+        <button class="btn-secondary" onclick="fetchLatest(true)">Aktualisieren</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="history-table">
+          <thead>
+            <tr><th>Einheit / Zähler</th><th>Datum</th><th style="text-align:right;">Stand</th></tr>
+          </thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- STICKY FOOTER SAVE BUTTON -->
+<div class="footer-bar" id="footerBar">
+  <div class="footer-inner">
+    <button class="btn-primary" id="btnSave" onclick="saveCurrentTab()" disabled>Zählerstände speichern</button>
+  </div>
+</div>
+
+<!-- SETTINGS / SETUP MODAL -->
+<div id="settingsModal" class="modal-backdrop hidden">
+  <div class="modal">
+    <h2>⚙️ Verbindung &amp; Setup</h2>
+    <p>Verbinde die App einmalig über den Setup-Link aus dem Google Sheet (Menü <b>🏠 Mietverwaltung → iPhone-App Setup-Link anzeigen</b>). Alle Daten werden nur lokal auf diesem Gerät gespeichert.</p>
+
+    <div style="margin-bottom:10px;">
+      <label class="field-label" for="cfgMagic">Setup-Link einfügen (optional)</label>
+      <textarea id="cfgMagic" rows="2" placeholder="https://...#api=...&amp;pin=..."></textarea>
+      <button type="button" class="btn-secondary" style="width:100%; margin-top:6px;" onclick="applyMagicLinkInput()">Aus Setup-Link übernehmen</button>
+    </div>
+
+    <div style="margin-bottom:10px;">
+      <label class="field-label" for="cfgApi">Google Apps Script Web-App-URL</label>
+      <input type="url" id="cfgApi" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" />
+    </div>
+
+    <div style="margin-bottom:10px;">
+      <label class="field-label" for="cfgPin">Familien-PIN</label>
+      <input type="password" id="cfgPin" inputmode="numeric" placeholder="6-stelliger PIN" autocomplete="off" />
+    </div>
+
+    <div class="row-actions">
+      <button type="button" class="btn-primary" onclick="saveSettings()">Speichern &amp; Laden</button>
+    </div>
+
+    <div class="row-actions" style="margin-top:8px;">
+      <button type="button" class="btn-secondary" id="btnShareLink" onclick="shareSetupLink()">📤 Setup-Link teilen</button>
+      <button type="button" class="btn-secondary" onclick="closeSettings()">Schließen</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const STORAGE_CFG = 'zaehler_pwa_cfg_v1';
+  const STORAGE_CACHE = 'zaehler_pwa_cache_v1';
+  const STORAGE_QUEUE = 'zaehler_pwa_queue_v1';
+  const STORAGE_IOS_HINT = 'zaehler_pwa_ios_hint_dismissed';
+
+  const DEFAULT_UNITS = ['EG', 'OG1', 'OG2Süd', 'OG2Nord'];
+
+  const KELLER_METERS = [
+    { einheit: 'Zentral Haus', typ: 'Strom Allgemein', label: 'Strom Allgemein', icon: '💡', mass: 'kWh', decimals: 0, maxJump: 5000 },
+    { einheit: 'Zentral Haus', typ: 'Strom Wärmepumpe', label: 'Strom Wärmepumpe', icon: '🔥', mass: 'kWh', decimals: 0, maxJump: 25000 },
+    { einheit: 'Zentral Haus', typ: 'WW WMZ', label: 'Warmwasser WMZ (Zentral)', icon: '🌡️', mass: 'kWh', decimals: 0, maxJump: 30000 },
+    { einheit: 'Zentral Haus', typ: 'KW Zentral', label: 'Kaltwasser Zentral', icon: '💧', mass: 'm³', decimals: 3, maxJump: 500 },
+  ];
+
+  const WOHNUNG_METER_DEFS = [
+    { typ: 'KW', label: 'Kaltwasser', icon: '💧', mass: 'm³', decimals: 3, maxJump: 200 },
+    { typ: 'WW', label: 'Warmwasser', icon: '🚿', mass: 'm³', decimals: 3, maxJump: 120 },
+    { typ: 'WMZ', label: 'Wärmemengenzähler', icon: '🔥', mass: 'kWh', decimals: 0, maxJump: 15000 },
+    { typ: 'Strom Wohnung', label: 'Strom Wohnung', icon: '⚡', mass: 'kWh', decimals: 0, maxJump: 12000 },
+  ];
+
+  let cfg = loadJson(STORAGE_CFG, { apiUrl: '', pin: '' });
+  let cache = loadJson(STORAGE_CACHE, { objekt: '', units: DEFAULT_UNITS.slice(), latest: {}, updatedAt: '' });
+  let queue = loadJson(STORAGE_QUEUE, []);
+
+  let activeTab = 'keller';
+  let selectedUnit = (cache.units && cache.units[0]) || 'EG';
+  let kellerStromOpen = false;
+  let inputsState = {}; // key -> { raw: string, swapConfirmed: boolean, photoBase64: string, photoName: string }
+  let syncing = false;
+  let toastTimer = null;
+
+  function loadJson(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (_) {
+      return fallback;
+    }
+  }
+
+  function saveJson(key, value) {
+    localStorage.setItem(key, JSON.stringify(value));
+  }
+
+  function todayIso() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function parseDeNumber(str) {
+    if (str == null) return NaN;
+    let s = String(str).trim().replace(/\s+/g, '');
+    if (!s) return NaN;
+    // Handle German decimal comma & optional thousands dots
+    if (s.includes(',') && s.includes('.')) {
+      s = s.replace(/\./g, '').replace(',', '.');
+    } else if (s.includes(',')) {
+      s = s.replace(',', '.');
+    }
+    const n = Number(s);
+    return isFinite(n) ? n : NaN;
+  }
+
+  function formatNumberDE(num, decimals) {
+    if (num == null || !isFinite(Number(num))) return '–';
+    const fixed = Number(num).toFixed(decimals);
+    const parts = fixed.split('.');
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    return decimals > 0 ? parts.join(',') : parts[0];
+  }
+
+  function showToast(msg, ms = 3200) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.add('hidden'), ms);
+  }
+
+  function parseMagicHash(hashStr) {
+    const raw = String(hashStr || '').replace(/^#/, '');
+    if (!raw || !raw.includes('api=')) return null;
+    const params = new URLSearchParams(raw);
+    const api = params.get('api') || '';
+    const pin = params.get('pin') || '';
+    if (!api) return null;
+    return { apiUrl: api.trim(), pin: pin.trim() };
+  }
+
+  function parseMagicOrFullLink(text) {
+    const s = String(text || '').trim();
+    const hashIdx = s.indexOf('#');
+    return parseMagicHash(hashIdx >= 0 ? s.slice(hashIdx + 1) : s);
+  }
+
+  function meterKey(einheit, typ) {
+    return `${einheit}|${typ}`;
+  }
+
+  function getActiveUnits() {
+    return Array.isArray(cache.units) && cache.units.length > 0 ? cache.units : DEFAULT_UNITS;
+  }
+
+  function getVisibleMetersForTab(tab) {
+    if (tab === 'keller') {
+      const strom = getActiveUnits().map((u) => ({
+        einheit: u,
+        typ: 'Strom Wohnung',
+        label: `Strom ${u}`,
+        icon: '⚡',
+        mass: 'kWh',
+        decimals: 0,
+        maxJump: 12000,
+      }));
+      return KELLER_METERS.concat(strom);
+    }
+    if (tab === 'wohnung') {
+      return WOHNUNG_METER_DEFS.map((d) => ({
+        einheit: selectedUnit,
+        typ: d.typ,
+        label: d.label,
+        icon: d.icon,
+        mass: d.mass,
+        decimals: d.decimals,
+        maxJump: d.maxJump,
+      }));
+    }
+    return [];
+  }
+
+  function updateStatusUI(stateText, mode) {
+    const dot = document.getElementById('statusDot');
+    const txt = document.getElementById('statusText');
+    dot.className = 'status-dot' + (mode ? ' ' + mode : '');
+    txt.textContent = stateText;
+  }
+
+  function updateHeader() {
+    const title = document.getElementById('appTitle');
+    title.textContent = cache.objekt ? cache.objekt.split(',')[0] : 'Zählererfassung';
+
+    const banner = document.getElementById('setupBanner');
+    banner.classList.toggle('hidden', Boolean(cfg.apiUrl && cfg.pin));
+
+    const badge = document.getElementById('queueBadge');
+    badge.textContent = String(queue.length);
+    badge.classList.toggle('hidden', queue.length === 0);
+
+    if (!cfg.apiUrl || !cfg.pin) {
+      updateStatusUI('Nicht eingerichtet', 'error');
+    } else if (!navigator.onLine) {
+      updateStatusUI(queue.length ? `Offline · ${queue.length} offen` : 'Offline-Modus', 'offline');
+    } else if (queue.length > 0) {
+      updateStatusUI(`Online · ${queue.length} offen`, 'offline');
+    } else {
+      updateStatusUI('Online · Verbunden', '');
+    }
+  }
+
+  function renderMeterCard(m) {
+    const key = meterKey(m.einheit, m.typ);
+    const prev = (cache.latest && cache.latest[key]) || null;
+    const st = inputsState[key] || { raw: '', swapConfirmed: false, photoBase64: '', photoName: '' };
+    const val = parseDeNumber(st.raw);
+    const hasVal = st.raw.trim() !== '' && isFinite(val);
+
+    let cardClass = 'meter-card';
+    let feedbackHtml = '';
+
+    if (hasVal && val < 0) {
+      cardClass += ' has-error';
+      feedbackHtml = `<div class="delta-row delta-err"><span>⚠️ Negativer Wert nicht erlaubt</span></div>`;
+    } else if (hasVal && prev && prev.stand != null) {
+      const diff = val - prev.stand;
+      if (diff < -0.0005) {
+        cardClass += ' has-error';
+        feedbackHtml =
+          `<div class="delta-row delta-err"><span>⚠️ Kleiner als letzter Stand (${formatNumberDE(diff, m.decimals)} ${m.mass})</span></div>` +
+          `<label class="swap-check"><input type="checkbox" ${st.swapConfirmed ? 'checked' : ''} onchange="toggleSwap('${escapeAttr(key)}', this.checked)" />Zählertausch / Rücksetzung bestätigen</label>`;
+      } else if (diff > m.maxJump) {
+        cardClass += ' has-warn';
+        feedbackHtml = `<div class="delta-row delta-warn"><span>⚠️ Sehr großer Sprung: +${formatNumberDE(diff, m.decimals)} ${m.mass} (bitte prüfen)</span></div>`;
+      } else {
+        feedbackHtml = `<div class="delta-row delta-ok"><span>✓ Differenz: +${formatNumberDE(diff, m.decimals)} ${m.mass}</span></div>`;
+      }
+    }
+
+    const prevParts = [];
+    if (prev && prev.stand != null) {
+      prevParts.push(`Letzter Stand${prev.datumDE ? ' (' + prev.datumDE + ')' : ''}: <b>${formatNumberDE(prev.stand, m.decimals)} ${m.mass}</b>`);
+    } else {
+      prevParts.push('Noch kein Vorwert gespeichert');
+    }
+    if (prev && prev.serial) {
+      const shortNr = prev.serial.length > 8 ? '…' + prev.serial.slice(-6) : prev.serial;
+      prevParts.push(`Nr. ${escapeHtml(shortNr)}`);
+    }
+
+    const thumbHtml = st.photoBase64
+      ? `<div class="thumb-wrap"><img src="${st.photoBase64}" alt="Foto" /><div class="thumb-meta">📷 Foto angehängt (${Math.round((st.photoBase64.length * 0.75) / 1024)} KB)</div><button type="button" class="thumb-del" onclick="removePhoto('${escapeAttr(key)}')" aria-label="Foto entfernen">×</button></div>`
+      : '';
+
+    return `
+      <div class="${cardClass}" data-key="${escapeAttr(key)}">
+        <div class="meter-top">
+          <div class="meter-name">${m.icon} ${escapeHtml(m.label)}</div>
+          <span class="unit-tag">${m.mass}</span>
+        </div>
+        <div class="meter-prev">${prevParts.join(' · ')}</div>
+        <div class="input-row">
+          <div class="meter-input-wrap">
+            <input
+              type="text"
+              inputmode="decimal"
+              class="meter-input"
+              placeholder="${prev && prev.stand != null ? formatNumberDE(prev.stand, m.decimals) : '0'}"
+              value="${escapeAttr(st.raw)}"
+              oninput="onMeterInput('${escapeAttr(key)}', this.value)"
+            />
+            <span class="input-unit">${m.mass}</span>
+          </div>
+          <label class="photo-btn ${st.photoBase64 ? 'has-photo' : ''}" title="Zählerfoto aufnehmen">
+            ${st.photoBase64 ? '✓' : '📷'}
+            <input type="file" accept="image/*" capture="environment" class="hidden" onchange="onPhotoSelected('${escapeAttr(key)}', this)" />
+          </label>
+        </div>
+        <div class="feedback-slot">${feedbackHtml}</div>
+        ${thumbHtml}
+      </div>
+    `;
+  }
+
+  function renderKeller() {
+    document.getElementById('kellerMeters').innerHTML = KELLER_METERS.map(renderMeterCard).join('');
+    const stromMeters = getActiveUnits().map((u) => ({
+      einheit: u,
+      typ: 'Strom Wohnung',
+      label: `Strom ${u}`,
+      icon: '⚡',
+      mass: 'kWh',
+      decimals: 0,
+      maxJump: 12000,
+    }));
+    const wrap = document.getElementById('kellerStromWrap');
+    wrap.innerHTML = stromMeters.map(renderMeterCard).join('');
+    wrap.classList.toggle('hidden', !kellerStromOpen);
+    document.getElementById('kellerStromArrow').textContent = kellerStromOpen ? '▴' : '▾';
+  }
+
+  function renderWohnung() {
+    const units = getActiveUnits();
+    if (!units.includes(selectedUnit)) selectedUnit = units[0];
+    document.getElementById('unitPills').innerHTML = units
+      .map((u) => `<button type="button" class="pill ${u === selectedUnit ? 'active' : ''}" onclick="selectUnit('${escapeAttr(u)}')">${escapeHtml(u)}</button>`)
+      .join('');
+    document.getElementById('wohnungSectionTitle').textContent = `Zähler · ${selectedUnit}`;
+    document.getElementById('wohnungMeters').innerHTML = getVisibleMetersForTab('wohnung').map(renderMeterCard).join('');
+  }
+
+  function renderHistory() {
+    const qSum = document.getElementById('queueSummary');
+    const qList = document.getElementById('queueList');
+    const btnSync = document.getElementById('btnSyncNow');
+
+    if (queue.length === 0) {
+      qSum.textContent = 'Keine offenen Übertragungen';
+      qList.innerHTML = '';
+      btnSync.disabled = true;
+    } else {
+      qSum.textContent = `${queue.length} gespeicherte Ablesung(en) warten auf Übertragung`;
+      btnSync.disabled = syncing || !navigator.onLine;
+      qList.innerHTML = queue
+        .map((batch, idx) => {
+          const items = batch.entries
+            .map((e) => `${escapeHtml(e.einheit)} · ${escapeHtml(e.typ)}: <b>${formatNumberDE(e.stand, e.mass === 'm³' ? 3 : 0)} ${e.mass}</b>${e.photoBase64 ? ' 📷' : ''}`)
+            .join('<br>');
+          return `
+            <div class="queue-item">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                <span style="font-weight:700;">${escapeHtml(batch.entries[0]?.datum || '')} · ${escapeHtml(batch.entries[0]?.anlass || '')}</span>
+                <button type="button" class="btn-danger" style="padding:3px 8px; font-size:11px;" onclick="removeQueueItem(${idx})">Verwerfen</button>
+              </div>
+              <div style="line-height:1.45;">${items}</div>
+            </div>`;
+        })
+        .join('');
+    }
+
+    const syncInfo = document.getElementById('lastSyncInfo');
+    if (cache.updatedAt) {
+      const dt = new Date(cache.updatedAt);
+      syncInfo.textContent = `Stand: ${dt.toLocaleDateString('de-DE')} ${dt.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}`;
+    } else {
+      syncInfo.textContent = 'Noch nicht aktualisiert';
+    }
+
+    const body = document.getElementById('historyBody');
+    const items = Object.values(cache.latest || {});
+    items.sort((a, b) => {
+      if (a.einheit === 'Zentral Haus' && b.einheit !== 'Zentral Haus') return -1;
+      if (a.einheit !== 'Zentral Haus' && b.einheit === 'Zentral Haus') return 1;
+      return `${a.einheit}|${a.typ}`.localeCompare(`${b.einheit}|${b.typ}`, 'de');
+    });
+
+    if (items.length === 0) {
+      body.innerHTML = `<tr><td colspan="3" class="small" style="padding:12px 4px;">Keine Zählerstände geladen.</td></tr>`;
+    } else {
+      body.innerHTML = items
+        .map((it) => {
+          const dec = it.mass === 'm³' ? 3 : 0;
+          return `
+            <tr>
+              <td><b>${escapeHtml(it.einheit)}</b><div class="small">${escapeHtml(it.typ)}${it.serial ? ' · …' + escapeHtml(it.serial.slice(-6)) : ''}</div></td>
+              <td class="small">${escapeHtml(it.datumDE || '–')}</td>
+              <td class="num">${it.stand != null ? formatNumberDE(it.stand, dec) + ' ' + escapeHtml(it.mass) : '–'}</td>
+            </tr>`;
+        })
+        .join('');
+    }
+  }
+
+  function updateSaveButton() {
+    const footer = document.getElementById('footerBar');
+    footer.classList.toggle('hidden', activeTab === 'verlauf');
+    if (activeTab === 'verlauf') return;
+
+    const btn = document.getElementById('btnSave');
+    const meters = getVisibleMetersForTab(activeTab);
+    let count = 0;
+    let blocked = false;
+
+    for (const m of meters) {
+      const key = meterKey(m.einheit, m.typ);
+      const st = inputsState[key];
+      if (!st || st.raw.trim() === '') continue;
+      const val = parseDeNumber(st.raw);
+      if (!isFinite(val) || val < 0) {
+        blocked = true;
+        count++;
+        continue;
+      }
+      const prev = cache.latest && cache.latest[key];
+      if (prev && prev.stand != null && val < prev.stand - 0.0005 && !st.swapConfirmed) {
+        blocked = true;
+      }
+      count++;
+    }
+
+    btn.disabled = count === 0 || blocked || syncing;
+    if (count === 0) {
+      btn.textContent = 'Zählerstände speichern';
+    } else if (blocked) {
+      btn.textContent = 'Bitte Warnung prüfen / bestätigen';
+    } else {
+      btn.textContent = `${count} Zählerstand${count === 1 ? '' : 'stände'} speichern`;
+    }
+  }
+
+  function refreshCardFeedbackOnly(key) {
+    const card = document.querySelector(`.meter-card[data-key="${CSS.escape(key)}"]`);
+    if (!card) return;
+    const [einheit, typ] = key.split('|');
+    const m = getVisibleMetersForTab(activeTab).find((x) => x.einheit === einheit && x.typ === typ);
+    if (!m) return;
+
+    const prev = (cache.latest && cache.latest[key]) || null;
+    const st = inputsState[key] || { raw: '', swapConfirmed: false };
+    const val = parseDeNumber(st.raw);
+    const hasVal = st.raw.trim() !== '' && isFinite(val);
+
+    card.classList.remove('has-error', 'has-warn');
+    let feedbackHtml = '';
+    if (hasVal && val < 0) {
+      card.classList.add('has-error');
+      feedbackHtml = `<div class="delta-row delta-err"><span>⚠️ Negativer Wert nicht erlaubt</span></div>`;
+    } else if (hasVal && prev && prev.stand != null) {
+      const diff = val - prev.stand;
+      if (diff < -0.0005) {
+        card.classList.add('has-error');
+        feedbackHtml =
+          `<div class="delta-row delta-err"><span>⚠️ Kleiner als letzter Stand (${formatNumberDE(diff, m.decimals)} ${m.mass})</span></div>` +
+          `<label class="swap-check"><input type="checkbox" ${st.swapConfirmed ? 'checked' : ''} onchange="toggleSwap('${escapeAttr(key)}', this.checked)" />Zählertausch / Rücksetzung bestätigen</label>`;
+      } else if (diff > m.maxJump) {
+        card.classList.add('has-warn');
+        feedbackHtml = `<div class="delta-row delta-warn"><span>⚠️ Sehr großer Sprung: +${formatNumberDE(diff, m.decimals)} ${m.mass} (bitte prüfen)</span></div>`;
+      } else {
+        feedbackHtml = `<div class="delta-row delta-ok"><span>✓ Differenz: +${formatNumberDE(diff, m.decimals)} ${m.mass}</span></div>`;
+      }
+    }
+    card.querySelector('.feedback-slot').innerHTML = feedbackHtml;
+  }
+
+  window.onMeterInput = function (key, value) {
+    inputsState[key] = inputsState[key] || { raw: '', swapConfirmed: false, photoBase64: '', photoName: '' };
+    inputsState[key].raw = value;
+    inputsState[key].swapConfirmed = false;
+    refreshCardFeedbackOnly(key);
+    updateSaveButton();
+  };
+
+  window.toggleSwap = function (key, checked) {
+    inputsState[key] = inputsState[key] || { raw: '', swapConfirmed: false, photoBase64: '', photoName: '' };
+    inputsState[key].swapConfirmed = checked;
+    updateSaveButton();
+  };
+
+  window.onPhotoSelected = async function (key, inputEl) {
+    const file = inputEl.files && inputEl.files[0];
+    if (!file) return;
+    try {
+      const compressed = await compressImage(file, 1400, 0.78);
+      inputsState[key] = inputsState[key] || { raw: '', swapConfirmed: false, photoBase64: '', photoName: '' };
+      inputsState[key].photoBase64 = compressed;
+      inputsState[key].photoName = file.name || 'zaehler.jpg';
+      renderActiveTab();
+      showToast('Foto angehängt ✓');
+    } catch (_) {
+      showToast('Foto konnte nicht verarbeitet werden');
+    }
+  };
+
+  window.removePhoto = function (key) {
+    if (inputsState[key]) {
+      inputsState[key].photoBase64 = '';
+      inputsState[key].photoName = '';
+      renderActiveTab();
+    }
+  };
+
+  function compressImage(file, maxDim, quality) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = reject;
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = reject;
+        img.onload = () => {
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function getSelectedAnlass(containerId) {
+    const btn = document.querySelector(`#${containerId} .pill.active`);
+    return btn ? btn.dataset.val : 'Ablesung';
+  }
+
+  function renderActiveTab() {
+    document.querySelectorAll('.seg-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === activeTab));
+    document.getElementById('tab-keller').classList.toggle('hidden', activeTab !== 'keller');
+    document.getElementById('tab-wohnung').classList.toggle('hidden', activeTab !== 'wohnung');
+    document.getElementById('tab-verlauf').classList.toggle('hidden', activeTab !== 'verlauf');
+    if (activeTab === 'keller') renderKeller();
+    if (activeTab === 'wohnung') renderWohnung();
+    if (activeTab === 'verlauf') renderHistory();
+    updateSaveButton();
+    updateHeader();
+  }
+
+  window.switchTab = function (tab) {
+    activeTab = tab;
+    renderActiveTab();
+  };
+
+  window.selectUnit = function (u) {
+    selectedUnit = u;
+    renderWohnung();
+    updateSaveButton();
+  };
+
+  window.toggleKellerStrom = function () {
+    kellerStromOpen = !kellerStromOpen;
+    renderKeller();
+  };
+
+  function bindPillGroup(id) {
+    document.getElementById(id).addEventListener('click', (e) => {
+      const btn = e.target.closest('.pill');
+      if (!btn) return;
+      document.querySelectorAll(`#${id} .pill`).forEach((p) => p.classList.toggle('active', p === btn));
+    });
+  }
+
+  async function fetchLatest(showFeedback = false) {
+    if (!cfg.apiUrl || !cfg.pin) return;
+    if (!navigator.onLine) {
+      if (showFeedback) showToast('Offline – zeige gespeicherte Stände');
+      updateHeader();
+      return;
+    }
+    try {
+      updateStatusUI('Aktualisiere…', '');
+      const sep = cfg.apiUrl.includes('?') ? '&' : '?';
+      const url = `${cfg.apiUrl}${sep}action=init&pin=${encodeURIComponent(cfg.pin)}`;
+      const resp = await fetch(url, { method: 'GET', redirect: 'follow' });
+      const data = await resp.json();
+      if (!data.ok) throw new Error(data.error || 'Fehler beim Laden');
+
+      cache = {
+        objekt: data.objekt || '',
+        units: Array.isArray(data.units) && data.units.length ? data.units : DEFAULT_UNITS.slice(),
+        latest: data.latest || {},
+        updatedAt: data.serverTime || new Date().toISOString(),
+      };
+      saveJson(STORAGE_CACHE, cache);
+      renderActiveTab();
+      if (showFeedback) showToast('Zählerstände aktualisiert ✓');
+    } catch (err) {
+      updateStatusUI('Verbindungsfehler', 'error');
+      if (showFeedback) showToast('Fehler: ' + (err.message || err));
+    }
+  }
+
+  window.saveCurrentTab = async function () {
+    if (!cfg.apiUrl || !cfg.pin) {
+      openSettings();
+      return;
+    }
+    const datum = activeTab === 'keller'
+      ? document.getElementById('datumKeller').value
+      : document.getElementById('datumWohnung').value;
+    const anlass = activeTab === 'keller'
+      ? getSelectedAnlass('anlassKeller')
+      : getSelectedAnlass('anlassWohnung');
+
+    if (!datum) {
+      showToast('Bitte Datum wählen');
+      return;
+    }
+
+    const meters = getVisibleMetersForTab(activeTab);
+    const entries = [];
+    for (const m of meters) {
+      const key = meterKey(m.einheit, m.typ);
+      const st = inputsState[key];
+      if (!st || st.raw.trim() === '') continue;
+      const val = parseDeNumber(st.raw);
+      if (!isFinite(val) || val < 0) continue;
+      entries.push({
+        datum,
+        einheit: m.einheit,
+        typ: m.typ,
+        stand: val,
+        mass: m.mass,
+        anlass,
+        photoBase64: st.photoBase64 || '',
+      });
+    }
+
+    if (entries.length === 0) return;
+
+    const batch = { id: Date.now().toString(36), createdAt: new Date().toISOString(), entries };
+
+    // Optimistic local clear only after either sent OR safely queued
+    if (!navigator.onLine) {
+      enqueueAndClear(batch);
+      return;
+    }
+
+    syncing = true;
+    updateSaveButton();
+    document.getElementById('btnSave').textContent = 'Speichere…';
+
+    try {
+      const data = await sendBatchToApi(batch);
+      if (data.latest) {
+        cache.latest = data.latest;
+        cache.updatedAt = data.serverTime || new Date().toISOString();
+        saveJson(STORAGE_CACHE, cache);
+      }
+      clearEntriesFromInputs(entries);
+      const fotoTxt = data.photosSaved ? ` · ${data.photosSaved} Foto(s)` : '';
+      const skipTxt = data.skippedDuplicates ? ` · ${data.skippedDuplicates} bereits vorhanden` : '';
+      showToast(`✓ ${data.saved} gespeichert${fotoTxt}${skipTxt}`);
+      renderActiveTab();
+    } catch (_) {
+      enqueueAndClear(batch);
+    } finally {
+      syncing = false;
+      updateSaveButton();
+      updateHeader();
+    }
+  };
+
+  function enqueueAndClear(batch) {
+    try {
+      queue.push(batch);
+      saveJson(STORAGE_QUEUE, queue);
+      clearEntriesFromInputs(batch.entries);
+      showToast('📥 Offline gespeichert – wird automatisch gesendet', 4000);
+      renderActiveTab();
+    } catch (_) {
+      queue.pop();
+      showToast('Speicher voll – bitte ohne Fotos oder online senden', 4500);
+    }
+  }
+
+  function clearEntriesFromInputs(entries) {
+    for (const e of entries) {
+      delete inputsState[meterKey(e.einheit, e.typ)];
+    }
+  }
+
+  async function sendBatchToApi(batch) {
+    const resp = await fetch(cfg.apiUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      redirect: 'follow',
+      body: JSON.stringify({ pin: cfg.pin, entries: batch.entries }),
+    });
+    const data = await resp.json();
+    if (!data.ok) throw new Error(data.error || 'Speichern fehlgeschlagen');
+    return data;
+  }
+
+  window.syncQueue = async function () {
+    if (syncing || queue.length === 0 || !navigator.onLine || !cfg.apiUrl || !cfg.pin) return;
+    syncing = true;
+    renderHistory();
+    let totalSaved = 0;
+    const remaining = [];
+
+    for (const batch of queue) {
+      try {
+        const data = await sendBatchToApi(batch);
+        totalSaved += data.saved || 0;
+        if (data.latest) {
+          cache.latest = data.latest;
+          cache.updatedAt = data.serverTime || new Date().toISOString();
+          saveJson(STORAGE_CACHE, cache);
+        }
+      } catch (_) {
+        remaining.push(batch);
+      }
+    }
+
+    queue = remaining;
+    saveJson(STORAGE_QUEUE, queue);
+    syncing = false;
+    updateHeader();
+    renderActiveTab();
+    if (totalSaved > 0) showToast(`✓ ${totalSaved} Offline-Eintrag/Einträge synchronisiert`);
+    else if (remaining.length > 0) showToast('Synchronisation noch nicht möglich');
+  };
+
+  window.removeQueueItem = function (idx) {
+    queue.splice(idx, 1);
+    saveJson(STORAGE_QUEUE, queue);
+    updateHeader();
+    renderHistory();
+  };
+
+  // Settings modal
+  window.openSettings = function () {
+    document.getElementById('cfgApi').value = cfg.apiUrl || '';
+    document.getElementById('cfgPin').value = cfg.pin || '';
+    document.getElementById('cfgMagic').value = '';
+    document.getElementById('settingsModal').classList.remove('hidden');
+  };
+
+  window.closeSettings = function () {
+    document.getElementById('settingsModal').classList.add('hidden');
+  };
+
+  window.applyMagicLinkInput = function () {
+    const parsed = parseMagicOrFullLink(document.getElementById('cfgMagic').value);
+    if (!parsed) {
+      showToast('Kein gültiger Setup-Link erkannt');
+      return;
+    }
+    document.getElementById('cfgApi').value = parsed.apiUrl;
+    if (parsed.pin) document.getElementById('cfgPin').value = parsed.pin;
+    showToast('Setup-Link übernommen ✓');
+  };
+
+  window.saveSettings = async function () {
+    const apiUrl = document.getElementById('cfgApi').value.trim();
+    const pin = document.getElementById('cfgPin').value.trim();
+    if (!apiUrl || !pin) {
+      showToast('Bitte Web-App-URL und PIN eingeben');
+      return;
+    }
+    cfg = { apiUrl, pin };
+    saveJson(STORAGE_CFG, cfg);
+    closeSettings();
+    updateHeader();
+    await fetchLatest(true);
+  };
+
+  window.shareSetupLink = async function () {
+    if (!cfg.apiUrl || !cfg.pin) {
+      showToast('Bitte zuerst URL & PIN speichern');
+      return;
+    }
+    const base = location.origin + location.pathname;
+    const link = `${base}#api=${encodeURIComponent(cfg.apiUrl)}&pin=${encodeURIComponent(cfg.pin)}`;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: 'Zählererfassung Setup', text: 'Setup-Link für die Zähler-App', url: link });
+        return;
+      } catch (_) {
+        // Fallback to clipboard below
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(link);
+      showToast('Setup-Link kopiert ✓');
+    } catch (_) {
+      prompt('Setup-Link kopieren:', link);
+    }
+  };
+
+  window.dismissIosHint = function () {
+    localStorage.setItem(STORAGE_IOS_HINT, '1');
+    document.getElementById('iosHint').classList.add('hidden');
+  };
+
+  function escapeHtml(s) {
+    return String(s || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function escapeAttr(s) {
+    return escapeHtml(s).replace(/'/g, '&#39;');
+  }
+
+  // Init
+  function init() {
+    const today = todayIso();
+    document.getElementById('datumKeller').value = today;
+    document.getElementById('datumWohnung').value = today;
+    bindPillGroup('anlassKeller');
+    bindPillGroup('anlassWohnung');
+
+    document.getElementById('btnRefresh').addEventListener('click', () => {
+      if (queue.length > 0) syncQueue();
+      fetchLatest(true);
+    });
+    document.getElementById('btnSettings').addEventListener('click', openSettings);
+
+    // Load config from magic URL hash (never sent to GitHub servers!)
+    const fromHash = parseMagicHash(location.hash);
+    if (fromHash && fromHash.apiUrl) {
+      cfg = { apiUrl: fromHash.apiUrl, pin: fromHash.pin || cfg.pin || '' };
+      saveJson(STORAGE_CFG, cfg);
+      showToast('Einrichtung aus Link geladen ✓');
+    }
+
+    // Show gentle Add-to-Home-Screen tip on iOS Safari when not yet standalone
+    const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    if (isIos && !isStandalone && !localStorage.getItem(STORAGE_IOS_HINT)) {
+      document.getElementById('iosHint').classList.remove('hidden');
+    }
+
+    window.addEventListener('online', () => {
+      updateHeader();
+      if (queue.length > 0) syncQueue();
+      else fetchLatest(false);
+    });
+    window.addEventListener('offline', updateHeader);
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    renderActiveTab();
+
+    if (cfg.apiUrl && cfg.pin) {
+      if (queue.length > 0 && navigator.onLine) syncQueue();
+      fetchLatest(false);
+    } else {
+      openSettings();
+    }
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
