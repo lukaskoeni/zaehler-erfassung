@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Zähler" />
   <meta name="theme-color" content="#1B365D" />
-  <title>Zählererfassung</title>
+  <title>Zähler &amp; Belege</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png" />
   <link rel="icon" type="image/png" sizes="180x180" href="icon-180.png" />
@@ -77,7 +77,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      max-width: 600px;
+      max-width: 620px;
       margin: 0 auto;
     }
 
@@ -123,9 +123,9 @@
     .icon-btn:active { opacity: 0.7; }
 
     main {
-      max-width: 600px;
+      max-width: 620px;
       margin: 0 auto;
-      padding: 12px 14px 16px;
+      padding: 12px 12px 16px;
     }
 
     .banner {
@@ -142,19 +142,19 @@
       gap: 8px;
     }
     .banner.info {
-      background: rgba(27, 54, 93, 0.1);
+      background: rgba(27, 54, 93, 0.08);
       color: var(--text);
       border: 1px solid var(--border);
     }
 
     .segmented {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 4px;
-      gap: 4px;
+      gap: 3px;
       margin-bottom: 12px;
       box-shadow: var(--shadow);
     }
@@ -163,16 +163,17 @@
       border: none;
       background: transparent;
       color: var(--muted);
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 600;
-      padding: 9px 6px;
+      padding: 9px 4px;
       border-radius: 9px;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 4px;
+      gap: 3px;
       white-space: nowrap;
+      position: relative;
     }
     .seg-btn.active {
       background: var(--primary);
@@ -181,11 +182,41 @@
     .badge {
       background: #EF4444;
       color: #FFFFFF;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 700;
-      padding: 1px 6px;
+      padding: 1px 5px;
       border-radius: 99px;
-      margin-left: 2px;
+      line-height: 1.3;
+    }
+
+    .progress-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow);
+      font-size: 12px;
+    }
+    .progress-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .progress-bar {
+      height: 6px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 99px;
+      transition: width 0.25s ease;
     }
 
     .meta-card {
@@ -217,6 +248,7 @@
     input[type="text"],
     input[type="url"],
     input[type="password"],
+    select,
     textarea {
       width: 100%;
       font-size: 16px;
@@ -229,7 +261,14 @@
       appearance: none;
       -webkit-appearance: none;
     }
-    input:focus, textarea:focus {
+    select {
+      background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+      background-position: calc(100% - 18px) calc(50% - 2px), calc(100% - 13px) calc(50% - 2px);
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+      padding-right: 34px;
+    }
+    input:focus, select:focus, textarea:focus {
       outline: 2px solid var(--primary-light);
       outline-offset: -1px;
     }
@@ -246,9 +285,12 @@
       color: var(--text);
       font-size: 13px;
       font-weight: 600;
-      padding: 7px 12px;
+      padding: 7px 11px;
       border-radius: 999px;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
     .pill.active {
       background: var(--primary);
@@ -322,6 +364,11 @@
       border-radius: 99px;
       white-space: nowrap;
     }
+    .done-tag {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border-color: transparent;
+    }
 
     .meter-prev {
       font-size: 12px;
@@ -389,6 +436,25 @@
       border-color: var(--accent);
     }
 
+    .receipt-drop {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1.5px dashed var(--primary-light);
+      background: var(--input-bg);
+      color: var(--primary);
+      padding: 14px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+    @media (prefers-color-scheme: dark) {
+      .receipt-drop { color: #93C5FD; border-color: #60A5FA; }
+    }
+
     .delta-row {
       margin-top: 8px;
       font-size: 12px;
@@ -428,16 +494,12 @@
       border: 1px solid var(--border);
     }
     .thumb-wrap img {
-      width: 46px;
-      height: 46px;
+      width: 48px;
+      height: 48px;
       object-fit: cover;
       border-radius: 6px;
     }
-    .thumb-meta {
-      flex: 1;
-      font-size: 12px;
-      color: var(--muted);
-    }
+    .thumb-meta { flex: 1; font-size: 12px; color: var(--muted); }
     .thumb-del {
       border: none;
       background: var(--err-bg);
@@ -448,6 +510,75 @@
       font-weight: 700;
       cursor: pointer;
     }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .kpi-box {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+    .kpi-val {
+      font-size: 15px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-lbl {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .check-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .check-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+    }
+    .check-dots {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .mini-chip {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--border);
+      color: var(--muted);
+    }
+    .mini-chip.done {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+    }
+
+    .status-banner {
+      padding: 9px 11px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      text-align: center;
+    }
+    .status-banner.ok { background: var(--ok-bg); color: var(--ok-text); }
+    .status-banner.warn { background: var(--warn-bg); color: var(--warn-text); }
 
     .footer-bar {
       position: fixed;
@@ -460,10 +591,7 @@
       padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
       box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.08);
     }
-    .footer-inner {
-      max-width: 600px;
-      margin: 0 auto;
-    }
+    .footer-inner { max-width: 620px; margin: 0 auto; }
 
     .btn-primary {
       width: 100%;
@@ -480,31 +608,59 @@
       justify-content: center;
       gap: 8px;
     }
-    .btn-primary:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
+    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-primary:active:not(:disabled) { opacity: 0.85; }
 
     .btn-secondary {
       border: 1px solid var(--border);
       background: var(--input-bg);
       color: var(--text);
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 600;
-      padding: 10px 12px;
-      border-radius: 10px;
+      padding: 8px 11px;
+      border-radius: 9px;
       cursor: pointer;
     }
     .btn-danger {
       border: 1px solid #FCA5A5;
       background: var(--err-bg);
       color: var(--err-text);
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 600;
-      padding: 8px 12px;
-      border-radius: 10px;
+      padding: 5px 8px;
+      border-radius: 8px;
       cursor: pointer;
+    }
+
+    .icon-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      font-size: 15px;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      width: 30px;
+      height: 30px;
+      color: var(--text);
+    }
+
+    .list-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .list-row:last-child { border-bottom: none; }
+    .list-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
     }
 
     .history-table {
@@ -523,7 +679,7 @@
     .history-table td {
       padding: 8px 4px;
       border-bottom: 1px solid var(--border);
-      vertical-align: top;
+      vertical-align: middle;
     }
     .history-table td.num {
       text-align: right;
@@ -540,6 +696,16 @@
       margin-bottom: 8px;
       font-size: 13px;
     }
+
+    .open-item {
+      font-size: 13px;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .open-item:last-child { border-bottom: none; }
 
     .modal-backdrop {
       position: fixed;
@@ -566,17 +732,8 @@
       border: 1px solid var(--border);
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
     }
-    .modal h2 {
-      margin: 0 0 6px;
-      font-size: 18px;
-      color: var(--text);
-    }
-    .modal p {
-      font-size: 13px;
-      color: var(--muted);
-      margin: 0 0 12px;
-      line-height: 1.45;
-    }
+    .modal h2 { margin: 0 0 6px; font-size: 18px; }
+    .modal p { font-size: 13px; color: var(--muted); margin: 0 0 12px; line-height: 1.45; }
 
     .toast {
       position: fixed;
@@ -599,6 +756,16 @@
     .row-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
     .row-actions > * { flex: 1; }
     .small { font-size: 12px; color: var(--muted); }
+    .pill-mini {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 99px;
+      background: var(--warn-bg);
+      color: var(--warn-text);
+    }
+    .pill-mini.ok { background: var(--ok-bg); color: var(--ok-text); }
   </style>
 </head>
 <body>
@@ -606,7 +773,7 @@
 <header>
   <div class="header-row">
     <div class="header-title">
-      <h1 id="appTitle">Zählererfassung</h1>
+      <h1 id="appTitle">Zähler &amp; Belege</h1>
       <div class="header-sub">
         <span id="statusDot" class="status-dot"></span>
         <span id="statusText">Bereit</span>
@@ -632,12 +799,14 @@
 
   <div class="segmented" role="tablist">
     <button class="seg-btn active" data-tab="keller" onclick="switchTab('keller')">🏠 Keller</button>
-    <button class="seg-btn" data-tab="wohnung" onclick="switchTab('wohnung')">🔑 Wohnung</button>
-    <button class="seg-btn" data-tab="verlauf" onclick="switchTab('verlauf')">📋 Verlauf <span id="queueBadge" class="badge hidden">0</span></button>
+    <button class="seg-btn" data-tab="wohnung" onclick="switchTab('wohnung')">🔑 Whg.</button>
+    <button class="seg-btn" data-tab="beleg" onclick="switchTab('beleg')">🧾 Beleg</button>
+    <button class="seg-btn" data-tab="status" onclick="switchTab('status')">📊 Status <span id="queueBadge" class="badge hidden">0</span></button>
   </div>
 
   <!-- TAB: KELLER -->
   <section id="tab-keller">
+    <div id="progressKeller" class="progress-card hidden"></div>
     <div class="meta-card">
       <div class="meta-grid">
         <div>
@@ -667,6 +836,7 @@
 
   <!-- TAB: WOHNUNG -->
   <section id="tab-wohnung" class="hidden">
+    <div id="progressWohnung" class="progress-card hidden"></div>
     <div class="meta-card">
       <div class="meta-grid">
         <div>
@@ -692,8 +862,67 @@
     <div id="wohnungMeters"></div>
   </section>
 
-  <!-- TAB: VERLAUF / OFFLINE -->
-  <section id="tab-verlauf" class="hidden">
+  <!-- TAB: BELEG / AUSLAGEN -->
+  <section id="tab-beleg" class="hidden">
+    <div class="meta-card">
+      <div class="meta-grid">
+        <div>
+          <label class="receipt-drop">
+            <span id="belegPhotoLabel">📷 Belegfoto aufnehmen / wählen</span>
+            <input type="file" accept="image/*" class="hidden" onchange="onBelegPhotoSelected(this)" />
+          </label>
+          <div id="belegPhotoPreview"></div>
+        </div>
+        <div>
+          <label class="field-label" for="belegDatum">Belegdatum</label>
+          <input type="date" id="belegDatum" />
+        </div>
+        <div>
+          <label class="field-label" for="belegKostenart">Kostenart</label>
+          <select id="belegKostenart">
+            <option value="Müllbeseitigung">Müllbeseitigung (z. B. Müllmarken)</option>
+            <option value="Gebäudereinigung/Winterdienst">Gebäudereinigung / Winterdienst</option>
+            <option value="Gartenpflege">Gartenpflege</option>
+            <option value="Instandhaltung">Instandhaltung / Reparatur</option>
+            <option value="Wartung Hebeanlage">Wartung Hebeanlage</option>
+            <option value="Beleuchtung/Allgemeinstrom">Beleuchtung / Allgemeinstrom</option>
+            <option value="Heizung &amp; Warmwasser">Heizung &amp; Warmwasser</option>
+            <option value="Wasser/Abwasser">Wasser / Abwasser</option>
+            <option value="Grundsteuer">Grundsteuer</option>
+            <option value="Wohngebäudeversicherung">Wohngebäudeversicherung</option>
+            <option value="Haftpflichtversicherung">Haftpflichtversicherung</option>
+            <option value="Routinemäßige Legionellenprüfung">Legionellenprüfung</option>
+            <option value="Sonstiges">Sonstiges</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="belegBetrag">Betrag (€)</label>
+          <div class="meter-input-wrap">
+            <input type="text" inputmode="decimal" id="belegBetrag" class="meter-input" placeholder="0,00" oninput="updateSaveButton()" />
+            <span class="input-unit">€</span>
+          </div>
+        </div>
+        <div>
+          <span class="field-label">Bezahlt / Ausgelegt von</span>
+          <div class="pills" id="belegPayerPills"></div>
+        </div>
+        <div>
+          <label class="field-label" for="belegNotiz">Notiz / Händler (optional)</label>
+          <input type="text" id="belegNotiz" placeholder="z. B. 3 Müllmarken 2026 / Streusalz Baumarkt" />
+        </div>
+      </div>
+    </div>
+
+    <div class="meta-card">
+      <div style="font-weight:700; font-size:15px; margin-bottom:4px;">Letzte erfasste Belege</div>
+      <div id="belegeList"><div class="small" style="padding:8px 0;">Noch keine Belege vorhanden.</div></div>
+    </div>
+  </section>
+
+  <!-- TAB: STATUS / VERLAUF / OFFLINE -->
+  <section id="tab-status" class="hidden">
+    <div id="yearStatusCard" class="meta-card"></div>
+
     <div class="meta-card">
       <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
         <div>
@@ -706,9 +935,22 @@
     </div>
 
     <div class="meta-card">
+      <div style="font-weight:700; font-size:15px;">Ablese-Checkliste (Jahresende)</div>
+      <div id="checklistGrid" class="check-grid"></div>
+    </div>
+
+    <div class="meta-card">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:4px;">
+        <div style="font-weight:700; font-size:15px;">Letzte Zähler-Einträge</div>
+        <span class="small">mit Foto &amp; Löschen</span>
+      </div>
+      <div id="recentReadingsList"><div class="small" style="padding:8px 0;">Keine Einträge geladen.</div></div>
+    </div>
+
+    <div class="meta-card">
       <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
         <div>
-          <div style="font-weight:700; font-size:15px;">Letzte Zählerstände</div>
+          <div style="font-weight:700; font-size:15px;">Alle letzten Stände</div>
           <div class="small" id="lastSyncInfo">Noch nicht aktualisiert</div>
         </div>
         <button class="btn-secondary" onclick="fetchLatest(true)">Aktualisieren</button>
@@ -759,7 +1001,7 @@
     </div>
 
     <div class="row-actions" style="margin-top:8px;">
-      <button type="button" class="btn-secondary" id="btnShareLink" onclick="shareSetupLink()">📤 Setup-Link teilen</button>
+      <button type="button" class="btn-secondary" onclick="shareSetupLink()">📤 Setup-Link teilen</button>
       <button type="button" class="btn-secondary" onclick="closeSettings()">Schließen</button>
     </div>
   </div>
@@ -772,11 +1014,12 @@
   'use strict';
 
   const STORAGE_CFG = 'zaehler_pwa_cfg_v1';
-  const STORAGE_CACHE = 'zaehler_pwa_cache_v1';
-  const STORAGE_QUEUE = 'zaehler_pwa_queue_v1';
+  const STORAGE_CACHE = 'zaehler_pwa_cache_v2';
+  const STORAGE_QUEUE = 'zaehler_pwa_queue_v2';
   const STORAGE_IOS_HINT = 'zaehler_pwa_ios_hint_dismissed';
 
   const DEFAULT_UNITS = ['EG', 'OG1', 'OG2Süd', 'OG2Nord'];
+  const DEFAULT_PAYERS = ['GbR-Konto', 'Person 1', 'Person 2'];
 
   const KELLER_METERS = [
     { einheit: 'Zentral Haus', typ: 'Strom Allgemein', label: 'Strom Allgemein', icon: '💡', mass: 'kWh', decimals: 0, maxJump: 5000 },
@@ -793,13 +1036,26 @@
   ];
 
   let cfg = loadJson(STORAGE_CFG, { apiUrl: '', pin: '' });
-  let cache = loadJson(STORAGE_CACHE, { objekt: '', units: DEFAULT_UNITS.slice(), latest: {}, updatedAt: '' });
+  let cache = loadJson(STORAGE_CACHE, {
+    objekt: '',
+    units: DEFAULT_UNITS.slice(),
+    payers: DEFAULT_PAYERS.slice(),
+    latest: {},
+    recentReadings: [],
+    checklist: {},
+    yearStatus: null,
+    recentBelege: [],
+    updatedAt: '',
+  });
   let queue = loadJson(STORAGE_QUEUE, []);
 
   let activeTab = 'keller';
   let selectedUnit = (cache.units && cache.units[0]) || 'EG';
+  let selectedPayer = (cache.payers && cache.payers[0]) || 'GbR-Konto';
   let kellerStromOpen = false;
-  let inputsState = {}; // key -> { raw: string, swapConfirmed: boolean, photoBase64: string, photoName: string }
+  let openKostenExpanded = false;
+  let inputsState = {}; // key -> { raw, swapConfirmed, photoBase64 }
+  let belegPhotoBase64 = '';
   let syncing = false;
   let toastTimer = null;
 
@@ -818,17 +1074,13 @@
 
   function todayIso() {
     const d = new Date();
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    return `${y}-${m}-${day}`;
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   }
 
   function parseDeNumber(str) {
     if (str == null) return NaN;
     let s = String(str).trim().replace(/\s+/g, '');
     if (!s) return NaN;
-    // Handle German decimal comma & optional thousands dots
     if (s.includes(',') && s.includes('.')) {
       s = s.replace(/\./g, '').replace(',', '.');
     } else if (s.includes(',')) {
@@ -844,6 +1096,10 @@
     const parts = fixed.split('.');
     parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
     return decimals > 0 ? parts.join(',') : parts[0];
+  }
+
+  function formatEuro(num) {
+    return `${formatNumberDE(num, 2)} €`;
   }
 
   function showToast(msg, ms = 3200) {
@@ -866,8 +1122,8 @@
 
   function parseMagicOrFullLink(text) {
     const s = String(text || '').trim();
-    const hashIdx = s.indexOf('#');
-    return parseMagicHash(hashIdx >= 0 ? s.slice(hashIdx + 1) : s);
+    const idx = s.indexOf('#');
+    return parseMagicHash(idx >= 0 ? s.slice(idx + 1) : s);
   }
 
   function meterKey(einheit, typ) {
@@ -876,6 +1132,57 @@
 
   function getActiveUnits() {
     return Array.isArray(cache.units) && cache.units.length > 0 ? cache.units : DEFAULT_UNITS;
+  }
+
+  function getActivePayers() {
+    return Array.isArray(cache.payers) && cache.payers.length > 0 ? cache.payers : DEFAULT_PAYERS;
+  }
+
+  function getChecklistStats() {
+    const cl = cache.checklist || {};
+    const units = getActiveUnits();
+    let zDone = 0;
+    const zTotal = KELLER_METERS.length;
+    for (const m of KELLER_METERS) {
+      if (cl[meterKey(m.einheit, m.typ)]?.yearEndDone) zDone++;
+    }
+    let wUnitsDone = 0;
+    const missingUnits = [];
+    for (const u of units) {
+      const done = WOHNUNG_METER_DEFS.filter((d) => cl[meterKey(u, d.typ)]?.yearEndDone).length;
+      if (done === WOHNUNG_METER_DEFS.length) wUnitsDone++;
+      else missingUnits.push(u);
+    }
+    let allDone = zDone;
+    let allTotal = zTotal;
+    for (const u of units) {
+      for (const d of WOHNUNG_METER_DEFS) {
+        allTotal++;
+        if (cl[meterKey(u, d.typ)]?.yearEndDone) allDone++;
+      }
+    }
+    return { zDone, zTotal, wUnitsDone, wUnitsTotal: units.length, missingUnits, allDone, allTotal };
+  }
+
+  function renderProgressBar(targetId) {
+    const el = document.getElementById(targetId);
+    if (!cache.checklist || Object.keys(cache.checklist).length === 0) {
+      el.classList.add('hidden');
+      return;
+    }
+    const st = getChecklistStats();
+    const yr = (cache.yearStatus && cache.yearStatus.jahr) || new Date().getFullYear();
+    const pct = st.allTotal > 0 ? Math.round((st.allDone / st.allTotal) * 100) : 0;
+    const missTxt = st.missingUnits.length ? ` · Offen: ${st.missingUnits.join(', ')}` : ' · Komplett! 🎉';
+    el.classList.remove('hidden');
+    el.innerHTML = `
+      <div class="progress-top">
+        <span>Ablesung ${yr}: Zentral ${st.zDone}/${st.zTotal} · Whg. ${st.wUnitsDone}/${st.wUnitsTotal}</span>
+        <span>${pct}%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <div class="small" style="margin-top:4px;">Jahresende (${st.allDone}/${st.allTotal} Zähler)${escapeHtml(missTxt)}</div>
+    `;
   }
 
   function getVisibleMetersForTab(tab) {
@@ -906,18 +1213,13 @@
   }
 
   function updateStatusUI(stateText, mode) {
-    const dot = document.getElementById('statusDot');
-    const txt = document.getElementById('statusText');
-    dot.className = 'status-dot' + (mode ? ' ' + mode : '');
-    txt.textContent = stateText;
+    document.getElementById('statusDot').className = 'status-dot' + (mode ? ' ' + mode : '');
+    document.getElementById('statusText').textContent = stateText;
   }
 
   function updateHeader() {
-    const title = document.getElementById('appTitle');
-    title.textContent = cache.objekt ? cache.objekt.split(',')[0] : 'Zählererfassung';
-
-    const banner = document.getElementById('setupBanner');
-    banner.classList.toggle('hidden', Boolean(cfg.apiUrl && cfg.pin));
+    document.getElementById('appTitle').textContent = cache.objekt || 'Zähler & Belege';
+    document.getElementById('setupBanner').classList.toggle('hidden', Boolean(cfg.apiUrl && cfg.pin));
 
     const badge = document.getElementById('queueBadge');
     badge.textContent = String(queue.length);
@@ -937,7 +1239,8 @@
   function renderMeterCard(m) {
     const key = meterKey(m.einheit, m.typ);
     const prev = (cache.latest && cache.latest[key]) || null;
-    const st = inputsState[key] || { raw: '', swapConfirmed: false, photoBase64: '', photoName: '' };
+    const cl = (cache.checklist && cache.checklist[key]) || null;
+    const st = inputsState[key] || { raw: '', swapConfirmed: false, photoBase64: '' };
     const val = parseDeNumber(st.raw);
     const hasVal = st.raw.trim() !== '' && isFinite(val);
 
@@ -956,7 +1259,7 @@
           `<label class="swap-check"><input type="checkbox" ${st.swapConfirmed ? 'checked' : ''} onchange="toggleSwap('${escapeAttr(key)}', this.checked)" />Zählertausch / Rücksetzung bestätigen</label>`;
       } else if (diff > m.maxJump) {
         cardClass += ' has-warn';
-        feedbackHtml = `<div class="delta-row delta-warn"><span>⚠️ Sehr großer Sprung: +${formatNumberDE(diff, m.decimals)} ${m.mass} (bitte prüfen)</span></div>`;
+        feedbackHtml = `<div class="delta-row delta-warn"><span>⚠️ Großer Sprung: +${formatNumberDE(diff, m.decimals)} ${m.mass}</span></div>`;
       } else {
         feedbackHtml = `<div class="delta-row delta-ok"><span>✓ Differenz: +${formatNumberDE(diff, m.decimals)} ${m.mass}</span></div>`;
       }
@@ -973,6 +1276,8 @@
       prevParts.push(`Nr. ${escapeHtml(shortNr)}`);
     }
 
+    const doneBadge = cl && cl.yearEndDone ? `<span class="unit-tag done-tag">✓ Dez</span>` : '';
+
     const thumbHtml = st.photoBase64
       ? `<div class="thumb-wrap"><img src="${st.photoBase64}" alt="Foto" /><div class="thumb-meta">📷 Foto angehängt (${Math.round((st.photoBase64.length * 0.75) / 1024)} KB)</div><button type="button" class="thumb-del" onclick="removePhoto('${escapeAttr(key)}')" aria-label="Foto entfernen">×</button></div>`
       : '';
@@ -981,19 +1286,15 @@
       <div class="${cardClass}" data-key="${escapeAttr(key)}">
         <div class="meter-top">
           <div class="meter-name">${m.icon} ${escapeHtml(m.label)}</div>
-          <span class="unit-tag">${m.mass}</span>
+          <div style="display:flex; gap:4px; align-items:center;">${doneBadge}<span class="unit-tag">${m.mass}</span></div>
         </div>
         <div class="meter-prev">${prevParts.join(' · ')}</div>
         <div class="input-row">
           <div class="meter-input-wrap">
-            <input
-              type="text"
-              inputmode="decimal"
-              class="meter-input"
+            <input type="text" inputmode="decimal" class="meter-input"
               placeholder="${prev && prev.stand != null ? formatNumberDE(prev.stand, m.decimals) : '0'}"
               value="${escapeAttr(st.raw)}"
-              oninput="onMeterInput('${escapeAttr(key)}', this.value)"
-            />
+              oninput="onMeterInput('${escapeAttr(key)}', this.value)" />
             <span class="input-unit">${m.mass}</span>
           </div>
           <label class="photo-btn ${st.photoBase64 ? 'has-photo' : ''}" title="Zählerfoto aufnehmen">
@@ -1008,6 +1309,7 @@
   }
 
   function renderKeller() {
+    renderProgressBar('progressKeller');
     document.getElementById('kellerMeters').innerHTML = KELLER_METERS.map(renderMeterCard).join('');
     const stromMeters = getActiveUnits().map((u) => ({
       einheit: u,
@@ -1025,44 +1327,176 @@
   }
 
   function renderWohnung() {
+    renderProgressBar('progressWohnung');
     const units = getActiveUnits();
+    const cl = cache.checklist || {};
     if (!units.includes(selectedUnit)) selectedUnit = units[0];
     document.getElementById('unitPills').innerHTML = units
-      .map((u) => `<button type="button" class="pill ${u === selectedUnit ? 'active' : ''}" onclick="selectUnit('${escapeAttr(u)}')">${escapeHtml(u)}</button>`)
+      .map((u) => {
+        const done = WOHNUNG_METER_DEFS.filter((d) => cl[meterKey(u, d.typ)]?.yearEndDone).length;
+        const mark = done === WOHNUNG_METER_DEFS.length ? '✅' : done > 0 ? '◐' : '○';
+        return `<button type="button" class="pill ${u === selectedUnit ? 'active' : ''}" onclick="selectUnit('${escapeAttr(u)}')">${mark} ${escapeHtml(u)}</button>`;
+      })
       .join('');
     document.getElementById('wohnungSectionTitle').textContent = `Zähler · ${selectedUnit}`;
     document.getElementById('wohnungMeters').innerHTML = getVisibleMetersForTab('wohnung').map(renderMeterCard).join('');
   }
 
-  function renderHistory() {
+  function renderBeleg() {
+    const payers = getActivePayers();
+    if (!payers.includes(selectedPayer)) selectedPayer = payers[0];
+    document.getElementById('belegPayerPills').innerHTML = payers
+      .map((p) => `<button type="button" class="pill ${p === selectedPayer ? 'active' : ''}" onclick="selectPayer('${escapeAttr(p)}')">${escapeHtml(p)}</button>`)
+      .join('');
+
+    const preview = document.getElementById('belegPhotoPreview');
+    const lbl = document.getElementById('belegPhotoLabel');
+    if (belegPhotoBase64) {
+      lbl.textContent = '✓ Belegfoto ersetzen';
+      preview.innerHTML = `<div class="thumb-wrap"><img src="${belegPhotoBase64}" alt="Beleg" /><div class="thumb-meta">📷 Foto bereit (${Math.round((belegPhotoBase64.length * 0.75) / 1024)} KB)</div><button type="button" class="thumb-del" onclick="removeBelegPhoto()" aria-label="Foto entfernen">×</button></div>`;
+    } else {
+      lbl.textContent = '📷 Belegfoto aufnehmen / wählen';
+      preview.innerHTML = '';
+    }
+
+    const listEl = document.getElementById('belegeList');
+    const items = cache.recentBelege || [];
+    if (items.length === 0) {
+      listEl.innerHTML = `<div class="small" style="padding:8px 0;">Noch keine Belege erfasst.</div>`;
+      return;
+    }
+    listEl.innerHTML = items
+      .map((b) => {
+        const badgeCls = b.erstattet === 'Nein' ? 'pill-mini' : 'pill-mini ok';
+        const badgeTxt = b.erstattet === 'Nein' ? 'Offen' : b.erstattet === 'Ja' ? 'Erstattet' : 'GbR';
+        const fotoLink = b.fotoUrl
+          ? `<a href="${escapeAttr(b.fotoUrl)}" target="_blank" rel="noopener" class="icon-link" title="Foto öffnen">📷</a>`
+          : '';
+        return `
+          <div class="list-row">
+            <div style="min-width:0; flex:1;">
+              <div style="font-weight:700;">${escapeHtml(b.kostenart)} · ${formatEuro(b.betrag)}</div>
+              <div class="small">${escapeHtml(b.datumDE)} · ${escapeHtml(b.ausgelegtVon)} <span class="${badgeCls}">${badgeTxt}</span>${b.notiz ? ' · ' + escapeHtml(b.notiz) : ''}</div>
+            </div>
+            <div class="list-actions">
+              ${fotoLink}
+              <button type="button" class="btn-danger" onclick="deleteBeleg('${escapeAttr(b.id)}')" title="Beleg löschen">🗑️</button>
+            </div>
+          </div>`;
+      })
+      .join('');
+  }
+
+  function renderStatus() {
+    // 1. Jahres-Statuskarte
+    const ysCard = document.getElementById('yearStatusCard');
+    const ys = cache.yearStatus;
+    if (!ys) {
+      ysCard.innerHTML = `<div class="small">Noch kein Abrechnungsstatus geladen. Tippe oben rechts auf ↻.</div>`;
+    } else {
+      const isReady = String(ys.statusText || '').includes('Bereit');
+      const openList = (ys.offenePositionen || []).map((o) =>
+        `<div class="open-item"><span>${escapeHtml(o.kostenart)}</span><span class="small">${o.kontoVorschau ? formatEuro(o.kontoVorschau) : (escapeHtml(o.hinweis || 'Offen'))}</span></div>`
+      ).join('');
+      const openSection = ys.offenePositionen && ys.offenePositionen.length
+        ? `<div style="margin-top:10px;">
+            <button type="button" class="btn-secondary" style="width:100%;" onclick="toggleOpenKosten()">
+              ${openKostenExpanded ? '▴' : '▾'} ${ys.offenePositionen.length} offene Kostenposition(en) anzeigen
+            </button>
+            ${openKostenExpanded ? `<div style="margin-top:6px;">${openList}</div>` : ''}
+          </div>`
+        : '';
+
+      ysCard.innerHTML = `
+        <div style="font-weight:700; font-size:15px; margin-bottom:8px;">Jahresstatus ${ys.jahr}</div>
+        <div class="status-banner ${isReady ? 'ok' : 'warn'}">${escapeHtml(ys.statusText || 'Status offen')}</div>
+        <div class="kpi-grid">
+          <div class="kpi-box"><div class="kpi-val">${ys.finaleCount}/${ys.gesamtCount}</div><div class="kpi-lbl">Kosten Final</div></div>
+          <div class="kpi-box"><div class="kpi-val">${ys.nullVerbrauch === 0 ? '✅' : ys.nullVerbrauch}</div><div class="kpi-lbl">0-Verbräuche</div></div>
+          <div class="kpi-box"><div class="kpi-val">${formatNumberDE(ys.gesamtkosten, 0)} €</div><div class="kpi-lbl">Gesamtkosten</div></div>
+        </div>
+        ${openSection}
+      `;
+    }
+
+    // 2. Offline-Warteschlange
     const qSum = document.getElementById('queueSummary');
     const qList = document.getElementById('queueList');
     const btnSync = document.getElementById('btnSyncNow');
-
     if (queue.length === 0) {
       qSum.textContent = 'Keine offenen Übertragungen';
       qList.innerHTML = '';
       btnSync.disabled = true;
     } else {
-      qSum.textContent = `${queue.length} gespeicherte Ablesung(en) warten auf Übertragung`;
+      qSum.textContent = `${queue.length} Element(e) warten auf Übertragung`;
       btnSync.disabled = syncing || !navigator.onLine;
-      qList.innerHTML = queue
-        .map((batch, idx) => {
-          const items = batch.entries
-            .map((e) => `${escapeHtml(e.einheit)} · ${escapeHtml(e.typ)}: <b>${formatNumberDE(e.stand, e.mass === 'm³' ? 3 : 0)} ${e.mass}</b>${e.photoBase64 ? ' 📷' : ''}`)
-            .join('<br>');
+      qList.innerHTML = queue.map((item, idx) => {
+        if (item.kind === 'beleg') {
+          const b = item.beleg;
           return `
             <div class="queue-item">
               <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-                <span style="font-weight:700;">${escapeHtml(batch.entries[0]?.datum || '')} · ${escapeHtml(batch.entries[0]?.anlass || '')}</span>
-                <button type="button" class="btn-danger" style="padding:3px 8px; font-size:11px;" onclick="removeQueueItem(${idx})">Verwerfen</button>
+                <span style="font-weight:700;">🧾 Beleg · ${escapeHtml(b.datum)}</span>
+                <button type="button" class="btn-danger" onclick="removeQueueItem(${idx})">Verwerfen</button>
               </div>
-              <div style="line-height:1.45;">${items}</div>
+              <div>${escapeHtml(b.kostenart)}: <b>${formatEuro(b.betrag)}</b> (${escapeHtml(b.ausgelegtVon)})${b.photoBase64 ? ' 📷' : ''}</div>
             </div>`;
-        })
-        .join('');
+        }
+        const entriesTxt = (item.entries || [])
+          .map((e) => `${escapeHtml(e.einheit)} · ${escapeHtml(e.typ)}: <b>${formatNumberDE(e.stand, e.mass === 'm³' ? 3 : 0)} ${e.mass}</b>${e.photoBase64 ? ' 📷' : ''}`)
+          .join('<br>');
+        return `
+          <div class="queue-item">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+              <span style="font-weight:700;">📏 ${escapeHtml(item.entries?.[0]?.datum || '')} · ${escapeHtml(item.entries?.[0]?.anlass || '')}</span>
+              <button type="button" class="btn-danger" onclick="removeQueueItem(${idx})">Verwerfen</button>
+            </div>
+            <div style="line-height:1.45;">${entriesTxt}</div>
+          </div>`;
+      }).join('');
     }
 
+    // 3. Ablese-Checkliste
+    const clGrid = document.getElementById('checklistGrid');
+    const cl = cache.checklist || {};
+    const groups = [{ name: 'Zentral Haus', items: KELLER_METERS.map((m) => ({ typ: m.typ, short: m.typ.replace('Strom ', '').replace(' Zentral', '') })) }];
+    for (const u of getActiveUnits()) {
+      groups.push({ name: u, items: WOHNUNG_METER_DEFS.map((d) => ({ typ: d.typ, short: d.typ.replace(' Wohnung', '') })) });
+    }
+    clGrid.innerHTML = groups.map((g) => {
+      const chips = g.items.map((it) => {
+        const done = Boolean(cl[meterKey(g.name, it.typ)]?.yearEndDone);
+        return `<span class="mini-chip ${done ? 'done' : ''}">${done ? '✓' : '○'} ${escapeHtml(it.short)}</span>`;
+      }).join('');
+      return `<div class="check-row"><span style="font-weight:600;">${escapeHtml(g.name)}</span><div class="check-dots">${chips}</div></div>`;
+    }).join('');
+
+    // 4. Letzte Zähler-Einträge (mit Foto-Link & Löschen)
+    const rList = document.getElementById('recentReadingsList');
+    const rec = cache.recentReadings || [];
+    if (rec.length === 0) {
+      rList.innerHTML = `<div class="small" style="padding:8px 0;">Keine Einträge geladen.</div>`;
+    } else {
+      rList.innerHTML = rec.map((it, idx) => {
+        const dec = it.mass === 'm³' ? 3 : 0;
+        const fotoLink = it.fotoUrl
+          ? `<a href="${escapeAttr(it.fotoUrl)}" target="_blank" rel="noopener" class="icon-link" title="Zählerfoto öffnen">📷</a>`
+          : '';
+        return `
+          <div class="list-row">
+            <div style="min-width:0; flex:1;">
+              <div style="font-weight:700;">${escapeHtml(it.einheit)} · ${escapeHtml(it.typ)}: ${formatNumberDE(it.stand, dec)} ${escapeHtml(it.mass)}</div>
+              <div class="small">${escapeHtml(it.datumDE)} · ${escapeHtml(it.anlass || 'Ablesung')}</div>
+            </div>
+            <div class="list-actions">
+              ${fotoLink}
+              <button type="button" class="btn-danger" onclick="deleteReading(${idx})" title="Eintrag löschen">🗑️</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    // 5. Alle letzten Stände
     const syncInfo = document.getElementById('lastSyncInfo');
     if (cache.updatedAt) {
       const dt = new Date(cache.updatedAt);
@@ -1070,7 +1504,6 @@
     } else {
       syncInfo.textContent = 'Noch nicht aktualisiert';
     }
-
     const body = document.getElementById('historyBody');
     const items = Object.values(cache.latest || {});
     items.sort((a, b) => {
@@ -1078,34 +1511,39 @@
       if (a.einheit !== 'Zentral Haus' && b.einheit === 'Zentral Haus') return 1;
       return `${a.einheit}|${a.typ}`.localeCompare(`${b.einheit}|${b.typ}`, 'de');
     });
-
     if (items.length === 0) {
       body.innerHTML = `<tr><td colspan="3" class="small" style="padding:12px 4px;">Keine Zählerstände geladen.</td></tr>`;
     } else {
-      body.innerHTML = items
-        .map((it) => {
-          const dec = it.mass === 'm³' ? 3 : 0;
-          return `
-            <tr>
-              <td><b>${escapeHtml(it.einheit)}</b><div class="small">${escapeHtml(it.typ)}${it.serial ? ' · …' + escapeHtml(it.serial.slice(-6)) : ''}</div></td>
-              <td class="small">${escapeHtml(it.datumDE || '–')}</td>
-              <td class="num">${it.stand != null ? formatNumberDE(it.stand, dec) + ' ' + escapeHtml(it.mass) : '–'}</td>
-            </tr>`;
-        })
-        .join('');
+      body.innerHTML = items.map((it) => {
+        const dec = it.mass === 'm³' ? 3 : 0;
+        const cam = it.fotoUrl ? ` <a href="${escapeAttr(it.fotoUrl)}" target="_blank" rel="noopener" style="text-decoration:none;">📷</a>` : '';
+        return `
+          <tr>
+            <td><b>${escapeHtml(it.einheit)}</b><div class="small">${escapeHtml(it.typ)}${it.serial ? ' · …' + escapeHtml(it.serial.slice(-6)) : ''}</div></td>
+            <td class="small">${escapeHtml(it.datumDE || '–')}</td>
+            <td class="num">${it.stand != null ? formatNumberDE(it.stand, dec) + ' ' + escapeHtml(it.mass) : '–'}${cam}</td>
+          </tr>`;
+      }).join('');
     }
   }
 
   function updateSaveButton() {
     const footer = document.getElementById('footerBar');
-    footer.classList.toggle('hidden', activeTab === 'verlauf');
-    if (activeTab === 'verlauf') return;
+    footer.classList.toggle('hidden', activeTab === 'status');
+    if (activeTab === 'status') return;
 
     const btn = document.getElementById('btnSave');
+    if (activeTab === 'beleg') {
+      const betrag = parseDeNumber(document.getElementById('belegBetrag').value);
+      const valid = isFinite(betrag) && betrag > 0 && !syncing;
+      btn.disabled = !valid;
+      btn.textContent = valid ? `🧾 Beleg (${formatEuro(betrag)}) speichern` : 'Beleg speichern';
+      return;
+    }
+
     const meters = getVisibleMetersForTab(activeTab);
     let count = 0;
     let blocked = false;
-
     for (const m of meters) {
       const key = meterKey(m.einheit, m.typ);
       const st = inputsState[key];
@@ -1122,15 +1560,10 @@
       }
       count++;
     }
-
     btn.disabled = count === 0 || blocked || syncing;
-    if (count === 0) {
-      btn.textContent = 'Zählerstände speichern';
-    } else if (blocked) {
-      btn.textContent = 'Bitte Warnung prüfen / bestätigen';
-    } else {
-      btn.textContent = `${count} Zählerstand${count === 1 ? '' : 'stände'} speichern`;
-    }
+    if (count === 0) btn.textContent = 'Zählerstände speichern';
+    else if (blocked) btn.textContent = 'Bitte Warnung prüfen / bestätigen';
+    else btn.textContent = `${count} Zählerstand${count === 1 ? '' : 'stände'} speichern`;
   }
 
   function refreshCardFeedbackOnly(key) {
@@ -1159,7 +1592,7 @@
           `<label class="swap-check"><input type="checkbox" ${st.swapConfirmed ? 'checked' : ''} onchange="toggleSwap('${escapeAttr(key)}', this.checked)" />Zählertausch / Rücksetzung bestätigen</label>`;
       } else if (diff > m.maxJump) {
         card.classList.add('has-warn');
-        feedbackHtml = `<div class="delta-row delta-warn"><span>⚠️ Sehr großer Sprung: +${formatNumberDE(diff, m.decimals)} ${m.mass} (bitte prüfen)</span></div>`;
+        feedbackHtml = `<div class="delta-row delta-warn"><span>⚠️ Großer Sprung: +${formatNumberDE(diff, m.decimals)} ${m.mass}</span></div>`;
       } else {
         feedbackHtml = `<div class="delta-row delta-ok"><span>✓ Differenz: +${formatNumberDE(diff, m.decimals)} ${m.mass}</span></div>`;
       }
@@ -1168,7 +1601,7 @@
   }
 
   window.onMeterInput = function (key, value) {
-    inputsState[key] = inputsState[key] || { raw: '', swapConfirmed: false, photoBase64: '', photoName: '' };
+    inputsState[key] = inputsState[key] || { raw: '', swapConfirmed: false, photoBase64: '' };
     inputsState[key].raw = value;
     inputsState[key].swapConfirmed = false;
     refreshCardFeedbackOnly(key);
@@ -1176,7 +1609,7 @@
   };
 
   window.toggleSwap = function (key, checked) {
-    inputsState[key] = inputsState[key] || { raw: '', swapConfirmed: false, photoBase64: '', photoName: '' };
+    inputsState[key] = inputsState[key] || { raw: '', swapConfirmed: false, photoBase64: '' };
     inputsState[key].swapConfirmed = checked;
     updateSaveButton();
   };
@@ -1186,11 +1619,10 @@
     if (!file) return;
     try {
       const compressed = await compressImage(file, 1400, 0.78);
-      inputsState[key] = inputsState[key] || { raw: '', swapConfirmed: false, photoBase64: '', photoName: '' };
+      inputsState[key] = inputsState[key] || { raw: '', swapConfirmed: false, photoBase64: '' };
       inputsState[key].photoBase64 = compressed;
-      inputsState[key].photoName = file.name || 'zaehler.jpg';
       renderActiveTab();
-      showToast('Foto angehängt ✓');
+      showToast('Zählerfoto angehängt ✓');
     } catch (_) {
       showToast('Foto konnte nicht verarbeitet werden');
     }
@@ -1199,9 +1631,25 @@
   window.removePhoto = function (key) {
     if (inputsState[key]) {
       inputsState[key].photoBase64 = '';
-      inputsState[key].photoName = '';
       renderActiveTab();
     }
+  };
+
+  window.onBelegPhotoSelected = async function (inputEl) {
+    const file = inputEl.files && inputEl.files[0];
+    if (!file) return;
+    try {
+      belegPhotoBase64 = await compressImage(file, 1600, 0.82);
+      renderBeleg();
+      showToast('Belegfoto bereit ✓');
+    } catch (_) {
+      showToast('Foto konnte nicht verarbeitet werden');
+    }
+  };
+
+  window.removeBelegPhoto = function () {
+    belegPhotoBase64 = '';
+    renderBeleg();
   };
 
   function compressImage(file, maxDim, quality) {
@@ -1215,19 +1663,13 @@
           let w = img.width;
           let h = img.height;
           if (w > maxDim || h > maxDim) {
-            if (w >= h) {
-              h = Math.round((h * maxDim) / w);
-              w = maxDim;
-            } else {
-              w = Math.round((w * maxDim) / h);
-              h = maxDim;
-            }
+            if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+            else { w = Math.round((w * maxDim) / h); h = maxDim; }
           }
           const canvas = document.createElement('canvas');
           canvas.width = w;
           canvas.height = h;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, w, h);
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
           resolve(canvas.toDataURL('image/jpeg', quality));
         };
         img.src = reader.result;
@@ -1245,29 +1687,21 @@
     document.querySelectorAll('.seg-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === activeTab));
     document.getElementById('tab-keller').classList.toggle('hidden', activeTab !== 'keller');
     document.getElementById('tab-wohnung').classList.toggle('hidden', activeTab !== 'wohnung');
-    document.getElementById('tab-verlauf').classList.toggle('hidden', activeTab !== 'verlauf');
+    document.getElementById('tab-beleg').classList.toggle('hidden', activeTab !== 'beleg');
+    document.getElementById('tab-status').classList.toggle('hidden', activeTab !== 'status');
     if (activeTab === 'keller') renderKeller();
     if (activeTab === 'wohnung') renderWohnung();
-    if (activeTab === 'verlauf') renderHistory();
+    if (activeTab === 'beleg') renderBeleg();
+    if (activeTab === 'status') renderStatus();
     updateSaveButton();
     updateHeader();
   }
 
-  window.switchTab = function (tab) {
-    activeTab = tab;
-    renderActiveTab();
-  };
-
-  window.selectUnit = function (u) {
-    selectedUnit = u;
-    renderWohnung();
-    updateSaveButton();
-  };
-
-  window.toggleKellerStrom = function () {
-    kellerStromOpen = !kellerStromOpen;
-    renderKeller();
-  };
+  window.switchTab = function (tab) { activeTab = tab; renderActiveTab(); };
+  window.selectUnit = function (u) { selectedUnit = u; renderWohnung(); updateSaveButton(); };
+  window.selectPayer = function (p) { selectedPayer = p; renderBeleg(); };
+  window.toggleKellerStrom = function () { kellerStromOpen = !kellerStromOpen; renderKeller(); };
+  window.toggleOpenKosten = function () { openKostenExpanded = !openKostenExpanded; renderStatus(); };
 
   function bindPillGroup(id) {
     document.getElementById(id).addEventListener('click', (e) => {
@@ -1277,10 +1711,35 @@
     });
   }
 
+  function mergeServerState(data) {
+    if (data.objekt) cache.objekt = data.objekt;
+    if (Array.isArray(data.units) && data.units.length) cache.units = data.units;
+    if (Array.isArray(data.payers) && data.payers.length) cache.payers = data.payers;
+    if (data.latest) cache.latest = data.latest;
+    if (Array.isArray(data.recentReadings)) cache.recentReadings = data.recentReadings;
+    if (data.checklist) cache.checklist = data.checklist;
+    if (data.yearStatus) cache.yearStatus = data.yearStatus;
+    if (Array.isArray(data.recentBelege)) cache.recentBelege = data.recentBelege;
+    cache.updatedAt = data.serverTime || new Date().toISOString();
+    saveJson(STORAGE_CACHE, cache);
+  }
+
+  async function apiPost(payload) {
+    const resp = await fetch(cfg.apiUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      redirect: 'follow',
+      body: JSON.stringify(Object.assign({ pin: cfg.pin }, payload)),
+    });
+    const data = await resp.json();
+    if (!data.ok) throw new Error(data.error || 'Anfrage fehlgeschlagen');
+    return data;
+  }
+
   async function fetchLatest(showFeedback = false) {
     if (!cfg.apiUrl || !cfg.pin) return;
     if (!navigator.onLine) {
-      if (showFeedback) showToast('Offline – zeige gespeicherte Stände');
+      if (showFeedback) showToast('Offline – zeige gespeicherte Daten');
       updateHeader();
       return;
     }
@@ -1291,16 +1750,9 @@
       const resp = await fetch(url, { method: 'GET', redirect: 'follow' });
       const data = await resp.json();
       if (!data.ok) throw new Error(data.error || 'Fehler beim Laden');
-
-      cache = {
-        objekt: data.objekt || '',
-        units: Array.isArray(data.units) && data.units.length ? data.units : DEFAULT_UNITS.slice(),
-        latest: data.latest || {},
-        updatedAt: data.serverTime || new Date().toISOString(),
-      };
-      saveJson(STORAGE_CACHE, cache);
+      mergeServerState(data);
       renderActiveTab();
-      if (showFeedback) showToast('Zählerstände aktualisiert ✓');
+      if (showFeedback) showToast('Daten aktualisiert ✓');
     } catch (err) {
       updateStatusUI('Verbindungsfehler', 'error');
       if (showFeedback) showToast('Fehler: ' + (err.message || err));
@@ -1308,8 +1760,9 @@
   }
 
   window.saveCurrentTab = async function () {
-    if (!cfg.apiUrl || !cfg.pin) {
-      openSettings();
+    if (!cfg.apiUrl || !cfg.pin) { openSettings(); return; }
+    if (activeTab === 'beleg') {
+      await saveBeleg();
       return;
     }
     const datum = activeTab === 'keller'
@@ -1318,59 +1771,38 @@
     const anlass = activeTab === 'keller'
       ? getSelectedAnlass('anlassKeller')
       : getSelectedAnlass('anlassWohnung');
+    if (!datum) { showToast('Bitte Datum wählen'); return; }
 
-    if (!datum) {
-      showToast('Bitte Datum wählen');
-      return;
-    }
-
-    const meters = getVisibleMetersForTab(activeTab);
     const entries = [];
-    for (const m of meters) {
+    for (const m of getVisibleMetersForTab(activeTab)) {
       const key = meterKey(m.einheit, m.typ);
       const st = inputsState[key];
       if (!st || st.raw.trim() === '') continue;
       const val = parseDeNumber(st.raw);
       if (!isFinite(val) || val < 0) continue;
-      entries.push({
-        datum,
-        einheit: m.einheit,
-        typ: m.typ,
-        stand: val,
-        mass: m.mass,
-        anlass,
-        photoBase64: st.photoBase64 || '',
-      });
+      entries.push({ datum, einheit: m.einheit, typ: m.typ, stand: val, mass: m.mass, anlass, photoBase64: st.photoBase64 || '' });
     }
-
     if (entries.length === 0) return;
 
-    const batch = { id: Date.now().toString(36), createdAt: new Date().toISOString(), entries };
-
-    // Optimistic local clear only after either sent OR safely queued
+    const batch = { kind: 'readings', id: 'r_' + Date.now().toString(36), createdAt: new Date().toISOString(), entries };
     if (!navigator.onLine) {
-      enqueueAndClear(batch);
+      enqueueItem(batch, () => clearEntriesFromInputs(entries));
       return;
     }
 
     syncing = true;
     updateSaveButton();
     document.getElementById('btnSave').textContent = 'Speichere…';
-
     try {
-      const data = await sendBatchToApi(batch);
-      if (data.latest) {
-        cache.latest = data.latest;
-        cache.updatedAt = data.serverTime || new Date().toISOString();
-        saveJson(STORAGE_CACHE, cache);
-      }
+      const data = await apiPost({ action: 'save_readings', entries });
+      mergeServerState(data);
       clearEntriesFromInputs(entries);
       const fotoTxt = data.photosSaved ? ` · ${data.photosSaved} Foto(s)` : '';
-      const skipTxt = data.skippedDuplicates ? ` · ${data.skippedDuplicates} bereits vorhanden` : '';
+      const skipTxt = data.skippedDuplicates ? ` · ${data.skippedDuplicates} bereits da` : '';
       showToast(`✓ ${data.saved} gespeichert${fotoTxt}${skipTxt}`);
       renderActiveTab();
     } catch (_) {
-      enqueueAndClear(batch);
+      enqueueItem(batch, () => clearEntriesFromInputs(entries));
     } finally {
       syncing = false;
       updateSaveButton();
@@ -1378,55 +1810,121 @@
     }
   };
 
-  function enqueueAndClear(batch) {
+  async function saveBeleg() {
+    const datum = document.getElementById('belegDatum').value;
+    const kostenart = document.getElementById('belegKostenart').value;
+    const betrag = parseDeNumber(document.getElementById('belegBetrag').value);
+    const notiz = document.getElementById('belegNotiz').value.trim();
+    if (!datum || !isFinite(betrag) || betrag <= 0) {
+      showToast('Bitte Datum und Betrag prüfen');
+      return;
+    }
+
+    const beleg = {
+      id: 'b_' + Date.now().toString(36) + '_' + Math.floor(Math.random() * 1000),
+      datum,
+      kostenart,
+      betrag,
+      ausgelegtVon: selectedPayer,
+      notiz,
+      photoBase64: belegPhotoBase64,
+    };
+    const clearForm = () => {
+      document.getElementById('belegBetrag').value = '';
+      document.getElementById('belegNotiz').value = '';
+      belegPhotoBase64 = '';
+    };
+
+    const batch = { kind: 'beleg', id: beleg.id, createdAt: new Date().toISOString(), beleg };
+    if (!navigator.onLine) {
+      enqueueItem(batch, clearForm);
+      return;
+    }
+
+    syncing = true;
+    updateSaveButton();
+    document.getElementById('btnSave').textContent = 'Speichere Beleg…';
+    try {
+      const data = await apiPost({ action: 'save_beleg', beleg });
+      mergeServerState(data);
+      clearForm();
+      showToast(`✓ Beleg gespeichert${data.photosSaved ? ' (inkl. Foto)' : ''}`);
+      renderActiveTab();
+    } catch (_) {
+      enqueueItem(batch, clearForm);
+    } finally {
+      syncing = false;
+      updateSaveButton();
+      updateHeader();
+    }
+  }
+
+  window.deleteReading = async function (idx) {
+    const item = (cache.recentReadings || [])[idx];
+    if (!item) return;
+    if (!confirm(`Eintrag wirklich löschen?\n\n${item.datumDE} · ${item.einheit} · ${item.typ}: ${item.stand} ${item.mass}`)) return;
+    if (!navigator.onLine) { showToast('Löschen erfordert Internetverbindung'); return; }
+    try {
+      const data = await apiPost({ action: 'delete_reading', target: { datum: item.datum, einheit: item.einheit, typ: item.typ, stand: item.stand } });
+      mergeServerState(data);
+      renderActiveTab();
+      showToast(data.deleted ? 'Eintrag gelöscht ✓' : 'Eintrag nicht gefunden');
+    } catch (err) {
+      showToast('Fehler: ' + (err.message || err));
+    }
+  };
+
+  window.deleteBeleg = async function (id) {
+    if (!id) return;
+    if (!confirm('Diesen Beleg-Eintrag wirklich aus dem Sheet löschen? (Foto bleibt in Drive erhalten.)')) return;
+    if (!navigator.onLine) { showToast('Löschen erfordert Internetverbindung'); return; }
+    try {
+      const data = await apiPost({ action: 'delete_beleg', id });
+      mergeServerState(data);
+      renderActiveTab();
+      showToast(data.deleted ? 'Beleg gelöscht ✓' : 'Beleg nicht gefunden');
+    } catch (err) {
+      showToast('Fehler: ' + (err.message || err));
+    }
+  };
+
+  function enqueueItem(batch, onSuccess) {
     try {
       queue.push(batch);
       saveJson(STORAGE_QUEUE, queue);
-      clearEntriesFromInputs(batch.entries);
-      showToast('📥 Offline gespeichert – wird automatisch gesendet', 4000);
+      if (onSuccess) onSuccess();
+      showToast('📥 Offline gespeichert – sendet automatisch', 4000);
       renderActiveTab();
     } catch (_) {
       queue.pop();
-      showToast('Speicher voll – bitte ohne Fotos oder online senden', 4500);
+      showToast('Speicher voll – bitte ohne Foto oder online senden', 4500);
     }
   }
 
   function clearEntriesFromInputs(entries) {
-    for (const e of entries) {
-      delete inputsState[meterKey(e.einheit, e.typ)];
-    }
-  }
-
-  async function sendBatchToApi(batch) {
-    const resp = await fetch(cfg.apiUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      redirect: 'follow',
-      body: JSON.stringify({ pin: cfg.pin, entries: batch.entries }),
-    });
-    const data = await resp.json();
-    if (!data.ok) throw new Error(data.error || 'Speichern fehlgeschlagen');
-    return data;
+    for (const e of entries) delete inputsState[meterKey(e.einheit, e.typ)];
   }
 
   window.syncQueue = async function () {
     if (syncing || queue.length === 0 || !navigator.onLine || !cfg.apiUrl || !cfg.pin) return;
     syncing = true;
-    renderHistory();
-    let totalSaved = 0;
+    if (activeTab === 'status') renderStatus();
+    let syncedCount = 0;
     const remaining = [];
 
-    for (const batch of queue) {
+    for (const item of queue) {
       try {
-        const data = await sendBatchToApi(batch);
-        totalSaved += data.saved || 0;
-        if (data.latest) {
-          cache.latest = data.latest;
-          cache.updatedAt = data.serverTime || new Date().toISOString();
-          saveJson(STORAGE_CACHE, cache);
+        if (item.kind === 'beleg') {
+          const data = await apiPost({ action: 'save_beleg', beleg: item.beleg });
+          mergeServerState(data);
+          syncedCount += data.saved || 0;
+        } else {
+          const data = await apiPost({ action: 'save_readings', entries: item.entries });
+          mergeServerState(data);
+          syncedCount += data.saved || 0;
         }
       } catch (_) {
-        remaining.push(batch);
+        remaining.push(item);
       }
     }
 
@@ -1435,7 +1933,7 @@
     syncing = false;
     updateHeader();
     renderActiveTab();
-    if (totalSaved > 0) showToast(`✓ ${totalSaved} Offline-Eintrag/Einträge synchronisiert`);
+    if (syncedCount > 0) showToast(`✓ ${syncedCount} Offline-Eintrag/Einträge synchronisiert`);
     else if (remaining.length > 0) showToast('Synchronisation noch nicht möglich');
   };
 
@@ -1443,7 +1941,7 @@
     queue.splice(idx, 1);
     saveJson(STORAGE_QUEUE, queue);
     updateHeader();
-    renderHistory();
+    renderStatus();
   };
 
   // Settings modal
@@ -1453,17 +1951,11 @@
     document.getElementById('cfgMagic').value = '';
     document.getElementById('settingsModal').classList.remove('hidden');
   };
-
-  window.closeSettings = function () {
-    document.getElementById('settingsModal').classList.add('hidden');
-  };
+  window.closeSettings = function () { document.getElementById('settingsModal').classList.add('hidden'); };
 
   window.applyMagicLinkInput = function () {
     const parsed = parseMagicOrFullLink(document.getElementById('cfgMagic').value);
-    if (!parsed) {
-      showToast('Kein gültiger Setup-Link erkannt');
-      return;
-    }
+    if (!parsed) { showToast('Kein gültiger Setup-Link erkannt'); return; }
     document.getElementById('cfgApi').value = parsed.apiUrl;
     if (parsed.pin) document.getElementById('cfgPin').value = parsed.pin;
     showToast('Setup-Link übernommen ✓');
@@ -1472,10 +1964,7 @@
   window.saveSettings = async function () {
     const apiUrl = document.getElementById('cfgApi').value.trim();
     const pin = document.getElementById('cfgPin').value.trim();
-    if (!apiUrl || !pin) {
-      showToast('Bitte Web-App-URL und PIN eingeben');
-      return;
-    }
+    if (!apiUrl || !pin) { showToast('Bitte Web-App-URL und PIN eingeben'); return; }
     cfg = { apiUrl, pin };
     saveJson(STORAGE_CFG, cfg);
     closeSettings();
@@ -1484,26 +1973,14 @@
   };
 
   window.shareSetupLink = async function () {
-    if (!cfg.apiUrl || !cfg.pin) {
-      showToast('Bitte zuerst URL & PIN speichern');
-      return;
-    }
+    if (!cfg.apiUrl || !cfg.pin) { showToast('Bitte zuerst URL & PIN speichern'); return; }
     const base = location.origin + location.pathname;
     const link = `${base}#api=${encodeURIComponent(cfg.apiUrl)}&pin=${encodeURIComponent(cfg.pin)}`;
     if (navigator.share) {
-      try {
-        await navigator.share({ title: 'Zählererfassung Setup', text: 'Setup-Link für die Zähler-App', url: link });
-        return;
-      } catch (_) {
-        // Fallback to clipboard below
-      }
+      try { await navigator.share({ title: 'Zählererfassung Setup', text: 'Setup-Link für die Zähler-App', url: link }); return; } catch (_) {}
     }
-    try {
-      await navigator.clipboard.writeText(link);
-      showToast('Setup-Link kopiert ✓');
-    } catch (_) {
-      prompt('Setup-Link kopieren:', link);
-    }
+    try { await navigator.clipboard.writeText(link); showToast('Setup-Link kopiert ✓'); }
+    catch (_) { prompt('Setup-Link kopieren:', link); }
   };
 
   window.dismissIosHint = function () {
@@ -1512,22 +1989,15 @@
   };
 
   function escapeHtml(s) {
-    return String(s || '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
+  function escapeAttr(s) { return escapeHtml(s).replace(/'/g, '&#39;'); }
 
-  function escapeAttr(s) {
-    return escapeHtml(s).replace(/'/g, '&#39;');
-  }
-
-  // Init
   function init() {
     const today = todayIso();
     document.getElementById('datumKeller').value = today;
     document.getElementById('datumWohnung').value = today;
+    document.getElementById('belegDatum').value = today;
     bindPillGroup('anlassKeller');
     bindPillGroup('anlassWohnung');
 
@@ -1537,7 +2007,6 @@
     });
     document.getElementById('btnSettings').addEventListener('click', openSettings);
 
-    // Load config from magic URL hash (never sent to GitHub servers!)
     const fromHash = parseMagicHash(location.hash);
     if (fromHash && fromHash.apiUrl) {
       cfg = { apiUrl: fromHash.apiUrl, pin: fromHash.pin || cfg.pin || '' };
@@ -1545,7 +2014,6 @@
       showToast('Einrichtung aus Link geladen ✓');
     }
 
-    // Show gentle Add-to-Home-Screen tip on iOS Safari when not yet standalone
     const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
     const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
     if (isIos && !isStandalone && !localStorage.getItem(STORAGE_IOS_HINT)) {
@@ -1564,7 +2032,6 @@
     }
 
     renderActiveTab();
-
     if (cfg.apiUrl && cfg.pin) {
       if (queue.length > 0 && navigator.onLine) syncQueue();
       fetchLatest(false);
