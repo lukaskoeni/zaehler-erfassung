@@ -1,4 +1,4 @@
-const CACHE_NAME = 'zaehler-pwa-v2';
+const CACHE_NAME = 'zaehler-pwa-v3';
 const APP_SHELL = [
   './',
   './index.html',
@@ -30,11 +30,31 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  const isHtml =
+    req.mode === 'navigate' ||
+    url.pathname.endsWith('/') ||
+    url.pathname.endsWith('/index.html');
+
+  if (isHtml) {
+    // Network-First for HTML so updates appear immediately online, with offline fallback
+    event.respondWith(
+      fetch(req)
+        .then((resp) => {
+          if (resp && resp.status === 200 && resp.type === 'basic') {
+            const copy = resp.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy));
+          }
+          return resp;
+        })
+        .catch(() => caches.match('./index.html').then((c) => c || caches.match('./')))
+    );
+    return;
+  }
+
+  // Cache-First for static assets (icons, manifest)
   event.respondWith(
     caches.match(req, { ignoreSearch: true }).then((cached) => {
-      if (cached) {
-        return cached;
-      }
+      if (cached) return cached;
       return fetch(req)
         .then((resp) => {
           if (resp && resp.status === 200 && resp.type === 'basic') {
