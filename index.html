@@ -522,6 +522,89 @@
     .squircle.indigo { background: linear-gradient(180deg, #7B79F0 0%, #5856D6 100%); }
     .squircle.green { background: linear-gradient(180deg, #55DC76 0%, #34C759 100%); }
     .squircle.red { background: linear-gradient(180deg, #FF6961 0%, #FF3B30 100%); }
+    .squircle.gray { background: linear-gradient(180deg, #98989F 0%, #6E6E73 100%); }
+    .squircle.mini { width: 24px; height: 24px; border-radius: 7px; }
+    .squircle.mini svg.ic { width: 14px; height: 14px; }
+
+    /* iOS 26 Cockpit Bento Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: none;
+      border-radius: 20px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      text-align: left;
+      color: var(--label);
+      font-family: inherit;
+      cursor: pointer;
+      min-width: 0;
+      transition: transform 0.16s var(--spring), background 0.12s ease;
+    }
+    .kpi-card:active { transform: scale(0.97); background: var(--surface-pressed); }
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      width: 100%;
+      min-width: 0;
+    }
+    .kpi-lbl {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--label-2);
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .kpi-val {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      width: 100%;
+    }
+    .kpi-sub {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--label-2);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      width: 100%;
+    }
+    .kpi-sub.ok { color: var(--green-text); font-weight: 600; }
+    .kpi-sub.warn { color: var(--orange-text); font-weight: 600; }
+    .kpi-sub.err { color: var(--red-text); font-weight: 600; }
+    .status-pill {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: var(--r-pill);
+      white-space: nowrap;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+    .status-pill.ok { background: var(--green-soft); color: var(--green-text); }
+    .status-pill.warn { background: var(--orange-soft); color: var(--orange-text); }
+    .status-pill.muted { background: var(--fill-tertiary); color: var(--label-2); }
+    .list-row-val.red { color: var(--red-text); font-weight: 600; }
+    .list-row-title.blue { color: var(--blue); }
+    .list-row-title.blue.disabled { color: var(--label-3); }
 
     /* Retina Hairline divider helper */
     .m-row, .list-row { position: relative; }
@@ -1205,7 +1288,7 @@
     .tabbar-track {
       position: relative;
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       height: 100%;
     }
     .tab-lens {
@@ -1213,7 +1296,7 @@
       top: 0;
       bottom: 0;
       left: 0;
-      width: 25%;
+      width: 20%;
       border-radius: 27px;
       background: var(--lg-lens);
       box-shadow: var(--lg-lens-shadow);
@@ -1540,7 +1623,33 @@
     <div id="postSaveBanner" class="notice-card accent hidden"></div>
 
     <!-- TAB: KELLER -->
-    <section id="tab-keller" class="tab-view">
+    <!-- TAB: COCKPIT (Status Startseite) -->
+    <section id="tab-cockpit" class="tab-view">
+      <div id="cockpitQueueSlot"></div>
+      <div class="group" id="cockpitHeroCard"></div>
+      <div class="kpi-grid" id="cockpitKpiGrid"></div>
+
+      <div id="cockpitMietenWrap">
+        <div class="sec-head">
+          <span class="sec-lbl">Mieteingänge (±7 Tage)</span>
+        </div>
+        <div class="group" id="cockpitMietenList"></div>
+      </div>
+
+      <div class="sec-head">
+        <span class="sec-lbl">Bank-Sync (DKB)</span>
+      </div>
+      <div class="group" id="cockpitBankGroup"></div>
+
+      <div class="sec-head">
+        <span class="sec-lbl">Jahresabschluss &amp; Prüfung</span>
+      </div>
+      <div class="group" id="cockpitChecksGroup"></div>
+
+      <div class="sync-footnote" id="syncFootnoteCockpit"></div>
+    </section>
+
+    <section id="tab-keller" class="tab-view hidden">
       <div class="ctx-strip">
         <div class="ctx-pills" id="ctxKeller"></div>
         <div id="miniRingKeller"></div>
@@ -1696,8 +1805,14 @@
     <nav class="liquid-glass tabbar" role="tablist" aria-label="Navigation">
       <div class="tabbar-track" id="tabbarTrack" style="--tab-idx:0;">
         <div class="tab-lens"></div>
+        <!-- Cockpit: gauge / square.grid.2x2 -->
+        <button type="button" class="tab-btn active" data-tab="cockpit" role="tab" onclick="switchTab('cockpit')">
+          <svg class="ic ic-outline" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7.2" height="7.2" rx="2"/><rect x="13.3" y="3.5" width="7.2" height="7.2" rx="2"/><rect x="3.5" y="13.3" width="7.2" height="7.2" rx="2"/><rect x="13.3" y="13.3" width="7.2" height="7.2" rx="2"/></svg>
+          <svg class="ic fill ic-filled" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2.4"/><rect x="13" y="3" width="8" height="8" rx="2.4"/><rect x="3" y="13" width="8" height="8" rx="2.4"/><rect x="13" y="13" width="8" height="8" rx="2.4"/></svg>
+          <span class="tab-lbl">Cockpit</span>
+        </button>
         <!-- Keller: house / house.fill -->
-        <button type="button" class="tab-btn active" data-tab="keller" role="tab" onclick="switchTab('keller')">
+        <button type="button" class="tab-btn" data-tab="keller" role="tab" onclick="switchTab('keller')">
           <svg class="ic ic-outline" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/><path d="M9.5 21v-6a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v6"/></svg>
           <svg class="ic fill ic-filled" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12.63 2.46a1 1 0 0 0-1.26 0l-9 7.45A1 1 0 0 0 3 11.68V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-8.32a1 1 0 0 0 .63-1.77l-9-7.45ZM10 14.5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1V21h-4v-6.5Z"/></svg>
           <span class="tab-lbl">Keller</span>
@@ -1714,11 +1829,11 @@
           <svg class="ic fill ic-filled" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.5 2.75a.75.75 0 0 1 1.14-.64L7 2.93l1.36-.82a.75.75 0 0 1 .78 0l1.36.82 1.36-.82a.75.75 0 0 1 .78 0l1.36.82 1.36-.82a.75.75 0 0 1 .78 0l1.36.82 1.36-.82a.75.75 0 0 1 1.14.64v18.5a.75.75 0 0 1-1.14.64L17 21.07l-1.36.82a.75.75 0 0 1-.78 0l-1.36-.82-1.36.82a.75.75 0 0 1-.78 0L10 21.07l-1.36.82a.75.75 0 0 1-.78 0L6.5 21.07l-.86.82a.75.75 0 0 1-1.14-.64V2.75ZM8.5 8.5a.9.9 0 0 0 0 1.8h7a.9.9 0 0 0 0-1.8h-7Zm0 4a.9.9 0 0 0 0 1.8h4.5a.9.9 0 0 0 0-1.8H8.5Z"/></svg>
           <span class="tab-lbl">Beleg</span>
         </button>
-        <!-- Übersicht: chart.bar / chart.bar.fill -->
+        <!-- Zähler: chart.bar / chart.bar.fill -->
         <button type="button" class="tab-btn" data-tab="status" role="tab" onclick="switchTab('status')">
           <svg class="ic ic-outline" viewBox="0 0 24 24"><path d="M4 19.5h16"/><rect x="5.5" y="11.5" width="3.2" height="8" rx="1"/><rect x="10.4" y="6" width="3.2" height="13.5" rx="1"/><rect x="15.3" y="9.5" width="3.2" height="10" rx="1"/></svg>
           <svg class="ic fill ic-filled" viewBox="0 0 24 24"><rect x="4.8" y="10.8" width="4" height="9.2" rx="1.4"/><rect x="10" y="4.8" width="4" height="15.2" rx="1.4"/><rect x="15.2" y="8.8" width="4" height="11.2" rx="1.4"/><rect x="3.5" y="19.2" width="17" height="1.6" rx="0.8"/></svg>
-          <span class="tab-lbl">Übersicht</span>
+          <span class="tab-lbl">Zähler</span>
           <span id="queueBadge" class="tab-badge hidden">0</span>
         </button>
       </div>
@@ -1884,8 +1999,8 @@
 
   const DEFAULT_UNITS = ['EG', 'OG1', 'OG2Süd', 'OG2Nord'];
   const DEFAULT_PAYERS = ['GbR-Konto', 'Person 1', 'Person 2'];
-  const TAB_ORDER = ['keller', 'wohnung', 'beleg', 'status'];
-  const TAB_TITLES = { keller: 'Keller', wohnung: 'Wohnung', beleg: 'Beleg', status: 'Übersicht' };
+  const TAB_ORDER = ['cockpit', 'keller', 'wohnung', 'beleg', 'status'];
+  const TAB_TITLES = { cockpit: 'Cockpit', keller: 'Keller', wohnung: 'Wohnung', beleg: 'Beleg', status: 'Zähler' };
   const MODAL_IDS = ['metaSheet', 'catSheet', 'detailSheet', 'settingsSheet', 'actionSheet', 'lightbox', 'copySheet'];
 
   const ANLASS_OPTIONS = [
@@ -1903,11 +2018,13 @@
     { value: 'Wartung Hebeanlage', short: 'Wartung', desc: 'Jährliche Wartungsrechnungen', tone: 'indigo', icon: 'wrench' },
     { value: 'Beleuchtung/Allgemeinstrom', short: 'Allgemeinstrom', desc: 'Strom Allgemein', tone: 'yellow', icon: 'bulb' },
     { value: 'Heizung & Warmwasser', short: 'Heizung/WW', desc: 'Wärmepumpenstrom', tone: 'orange', icon: 'flame' },
+    { value: 'Heizungswartung', short: 'Heizungswart.', desc: 'Wartung Wärmepumpe (§ 7 HeizkostenV)', tone: 'orange', icon: 'wrench' },
     { value: 'Wasser/Abwasser', short: 'Wasser', desc: 'Frisch-, Schmutz- & Niederschlag', tone: 'blue', icon: 'drop' },
     { value: 'Grundsteuer', short: 'Grundsteuer', desc: 'Kommunaler Bescheid', tone: 'indigo', icon: 'building' },
     { value: 'Wohngebäudeversicherung', short: 'Wohngebäude', desc: 'Gebäudeversicherung', tone: 'blue', icon: 'shield' },
     { value: 'Haftpflichtversicherung', short: 'Haftpflicht', desc: 'Haus- & Grundbesitzer', tone: 'teal', icon: 'shield' },
     { value: 'Routinemäßige Legionellenprüfung', short: 'Legionellen', desc: 'Labor / Prüfinstitut', tone: 'blue', icon: 'drop' },
+    { value: 'Verwaltungskosten', short: 'Verwaltung', desc: 'Mitgliedschaften & Verwaltung', tone: 'indigo', icon: 'building' },
     { value: 'Sonstiges', short: 'Sonstiges', desc: 'Übrige Ausgaben', tone: 'indigo', icon: 'tag' },
   ];
 
@@ -1963,12 +2080,14 @@
     recentReadings: [],
     checklist: {},
     yearStatus: null,
+    cockpit: null,
     recentBelege: [],
     updatedAt: '',
   });
   let queue = loadJson(STORAGE_QUEUE, []);
 
-  let activeTab = 'keller';
+  let activeTab = 'cockpit';
+  let bankSyncing = false;
   let selectedUnit = (cache.units && cache.units[0]) || 'EG';
   let savedLastPayer = '';
   try { savedLastPayer = localStorage.getItem(STORAGE_LAST_PAYER) || ''; } catch (_) {}
@@ -2395,6 +2514,230 @@
     resizeAmountInput();
   }
 
+  function renderCockpit() {
+    const cp = cache.cockpit;
+    const ys = cache.yearStatus;
+    const st = getStats();
+
+    // 1. Offline-Warteschlange Banner
+    const qs = document.getElementById('cockpitQueueSlot');
+    if (queue.length > 0) {
+      qs.innerHTML = `<div class="notice-card accent">
+        <span><b>${queue.length} Eintrag${queue.length === 1 ? '' : 'e'}</b> warten offline auf Upload.</span>
+        <button type="button" class="pill-cta" onclick="syncQueue()">Senden</button>
+      </div>`;
+    } else qs.innerHTML = '';
+
+    // 2. Hero Status Card
+    const hero = document.getElementById('cockpitHeroCard');
+    const jahr = (cp && cp.jahr) || (ys && ys.jahr) || new Date().getFullYear();
+    const ready = cp ? Boolean(cp.pdfReady) : Boolean(ys && String(ys.statusText || '').includes('Bereit'));
+    const aktMieter = cp ? cp.aktiveMieter : getUnits().length;
+    if (!cp && !ys) {
+      hero.innerHTML = `<div class="group-pad"><span class="list-row-sub">Noch kein Status geladen. Ziehe nach unten zum Aktualisieren.</span></div>`;
+    } else {
+      hero.innerHTML = `
+        <div class="hero-stats">
+          ${heroRingSvg(st.allDone, st.allTotal)}
+          <div class="hero-right">
+            <div class="hero-year-row">
+              <span class="hero-year">Jahr ${jahr}</span>
+              <span class="ampel-pill ${ready ? 'ok' : 'warn'}">${ready ? 'Bereit' : 'Prüfen'}</span>
+            </div>
+            <div class="hero-kpis">
+              <div class="hero-kpi"><b>${aktMieter}</b><span>Aktive Mieter</span></div>
+              <div class="hero-kpi"><b>${fmtNum(cp ? cp.bkGesamt : (ys ? ys.gesamtkosten : 0), 0)} €</b><span>BK Gesamt</span></div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    // 3. 2×2 Bento KPI Grid
+    const grid = document.getElementById('cockpitKpiGrid');
+    if (!cp) {
+      grid.innerHTML = `
+        <div class="group group-pad" style="grid-column:1 / -1;">
+          <div class="list-row-title bold">Cockpit-Update bereit</div>
+          <div class="list-row-sub" style="white-space:normal;margin-top:4px;">Aktualisiere einmalig Code.gs (Neue Version) in Apps Script, damit Mieten, Anlage V &amp; Bank-Sync hier live erscheinen.</div>
+        </div>`;
+    } else {
+      const mietenOk = Math.abs(cp.mietenIst - cp.mietenSoll) <= 0.01 && cp.mietenSoll > 0;
+      const mietenFut = cp.mietenSoll === 0;
+      const mietenSub = mietenFut ? 'Noch nicht fällig' : (mietenOk ? '✅ Exakt' : `Diff: ${fmtNum(cp.mietenIst - cp.mietenSoll, 0)} €`);
+      const mietenCls = mietenFut ? '' : (mietenOk ? 'ok' : 'warn');
+
+      const fin = ys ? ys.finaleCount : Math.max(0, 13 - cp.offeneKosten);
+      const ges = ys ? ys.gesamtCount : 13;
+      const openK = cp.offeneKosten;
+      const bkBelegeSub = cp.offeneEigenbelege > 0 ? `${fmtNum(cp.offeneEigenbelege, 0)} € Belege offen` : 'Alle Belege erstattet';
+
+      grid.innerHTML = `
+        <button type="button" class="kpi-card" onclick="scrollToCockpitMieten()">
+          <span class="kpi-top"><span class="squircle mini green">${ICONS.checkSq}</span><span class="kpi-lbl">Mieten (Ist)</span></span>
+          <span class="kpi-val">${fmtNum(cp.mietenIst, 0)} €</span>
+          <span class="kpi-sub ${mietenCls}">${escapeHtml(mietenSub)}</span>
+        </button>
+        <div class="kpi-card" style="cursor:default;">
+          <span class="kpi-top"><span class="squircle mini indigo">${ICONS.building}</span><span class="kpi-lbl">Anlage V</span></span>
+          <span class="kpi-val">${fmtNum(cp.anlageVUeberschuss, 0)} €</span>
+          <span class="kpi-sub">Überschuss (vorl.)</span>
+        </div>
+        <button type="button" class="kpi-card" onclick="openOpenCostsSheet()">
+          <span class="kpi-top"><span class="squircle mini orange">${ICONS.receipt}</span><span class="kpi-lbl">Kosten Final</span></span>
+          <span class="kpi-val">${fin} / ${ges}</span>
+          <span class="kpi-sub ${openK === 0 ? 'ok' : 'warn'}">${openK === 0 ? 'Alle final' : `${openK} offen`}</span>
+        </button>
+        <button type="button" class="kpi-card" onclick="switchTab('beleg')">
+          <span class="kpi-top"><span class="squircle mini ${cp.offeneBankBuchungen > 0 ? 'red' : 'teal'}">${ICONS.tag}</span><span class="kpi-lbl">Bank &amp; Belege</span></span>
+          <span class="kpi-val">${cp.offeneBankBuchungen} offen</span>
+          <span class="kpi-sub ${cp.offeneEigenbelege > 0 ? 'warn' : 'ok'}">${escapeHtml(bkBelegeSub)}</span>
+        </button>`;
+    }
+
+    // 4. Mieteingänge (±7 Tage)
+    const mWrap = document.getElementById('cockpitMietenWrap');
+    const mList = document.getElementById('cockpitMietenList');
+    if (cp && Array.isArray(cp.mietenListe) && cp.mietenListe.length) {
+      mWrap.classList.remove('hidden');
+      mList.innerHTML = cp.mietenListe.map((m) => {
+        const s = String(m.status || '');
+        const isOk = s.includes('✅');
+        const isWarn = s.includes('⚠️');
+        const isHist = s.includes('Historisch');
+        const pillCls = isOk ? 'ok' : (isWarn ? 'warn' : 'muted');
+        const pillTxt = isOk ? 'OK' : (isWarn ? s.replace(/^⚠️\s*/, '') : (isHist ? 'Fix' : 'Zukunft'));
+        const sqTone = isOk ? 'green' : (isWarn ? 'orange' : 'gray');
+        return `<div class="list-row static">
+          <span class="squircle ${sqTone}">${isOk ? ICONS.checkSq : ICONS.key}</span>
+          <span class="list-row-main">
+            <span class="list-row-title bold">${escapeHtml(m.label)}</span>
+            <span class="list-row-sub">${fmtNum(m.istWarm, 0)} € / ${fmtNum(m.sollWarm, 0)} € Soll</span>
+          </span>
+          <span class="status-pill ${pillCls}">${escapeHtml(pillTxt)}</span>
+        </div>`;
+      }).join('');
+    } else {
+      mWrap.classList.add('hidden');
+    }
+
+    // 5. Bank-Sync (DKB)
+    const bs = (cp && cp.bankSync) || null;
+    const bg = document.getElementById('cockpitBankGroup');
+    if (!bs) {
+      bg.innerHTML = `<div class="list-row no-icon static"><span class="list-row-sub">Bank-Sync Status verfügbar nach Code.gs-Update.</span></div>`;
+    } else {
+      const daysWarn = bs.daysLeft !== null && bs.daysLeft <= 14;
+      const connVal = bs.connected
+        ? (bs.daysLeft !== null ? `Noch ${bs.daysLeft} T.` : 'Verbunden')
+        : 'Nicht verbunden';
+      const connCls = !bs.connected ? 'orange' : (daysWarn ? 'red' : 'green');
+      const syncDisabled = !bs.connected || !navigator.onLine || bankSyncing;
+      const syncLabel = bankSyncing ? '⏳ Synchronisiere DKB…' : 'Bank-Umsätze jetzt abrufen';
+      bg.innerHTML = `
+        <div class="list-row static">
+          <span class="squircle ${bs.connected ? (daysWarn ? 'orange' : 'green') : 'gray'}">${ICONS.shield}</span>
+          <span class="list-row-main">
+            <span class="list-row-title bold">DKB-Verbindung</span>
+            <span class="list-row-sub">${bs.connected && bs.validUntilDE ? 'Gültig bis ' + escapeHtml(bs.validUntilDE) : 'Im Sheet einrichten'}</span>
+          </span>
+          <span class="list-row-val ${connCls}">${escapeHtml(connVal)}</span>
+        </div>
+        <div class="list-row static">
+          <span class="squircle blue">${ICONS.calendar}</span>
+          <span class="list-row-main">
+            <span class="list-row-title bold">Auto-Sync (3×/Monat)</span>
+            <span class="list-row-sub">Nächster: ${escapeHtml(bs.nextSyncDE || '-')}${bs.lastSync ? ' · Letzter: ' + escapeHtml(bs.lastSync) : ''}</span>
+          </span>
+          <span class="list-row-val ${bs.triggerActive ? 'green' : ''}">${bs.triggerActive ? 'Aktiv' : 'Aus'}</span>
+        </div>
+        <button type="button" class="list-row no-icon full-sep" ${syncDisabled ? 'disabled' : ''} onclick="triggerBankSync()">
+          <span class="list-row-main"><span class="list-row-title bold blue ${syncDisabled ? 'disabled' : ''}">${syncLabel}</span></span>
+          <span class="chev">${ICONS.chev}</span>
+        </button>`;
+    }
+
+    // 6. Jahresabschluss & Plausibilität
+    const cg = document.getElementById('cockpitChecksGroup');
+    if (cp) {
+      cg.innerHTML = `
+        <button type="button" class="list-row" onclick="openOpenCostsSheet()">
+          <span class="squircle ${cp.offeneKosten === 0 ? 'green' : 'orange'}">${ICONS.receipt}</span>
+          <span class="list-row-main">
+            <span class="list-row-title bold">Kostenpositionen</span>
+            <span class="list-row-sub">${cp.offeneKosten === 0 ? 'Alle auf Final' : `${cp.offeneKosten} Position(en) noch offen`}</span>
+          </span>
+          <span class="list-row-val ${cp.offeneKosten === 0 ? 'green' : 'orange'}">${cp.offeneKosten === 0 ? 'OK' : `${cp.offeneKosten} offen`}</span>
+          <span class="chev">${ICONS.chev}</span>
+        </button>
+        <button type="button" class="list-row" onclick="switchTab('status')">
+          <span class="squircle ${st.allDone === st.allTotal && st.allTotal > 0 ? 'green' : 'blue'}">${ICONS.home}</span>
+          <span class="list-row-main">
+            <span class="list-row-title bold">Jahresend-Zählerstände</span>
+            <span class="list-row-sub">Wärmepumpe: ${fmtNum(cp.wpKwh, 0)} kWh · 0-Verbräuche: ${cp.nullVerbrauch}</span>
+          </span>
+          <span class="list-row-val ${st.allDone === st.allTotal && st.allTotal > 0 ? 'green' : ''}">${st.allDone}/${st.allTotal}</span>
+          <span class="chev">${ICONS.chev}</span>
+        </button>
+        <div class="list-row static">
+          <span class="squircle ${Math.abs(cp.umlageDiff) <= 0.05 && cp.bkGesamt > 0 ? 'green' : 'gray'}">${ICONS.checkSq}</span>
+          <span class="list-row-main">
+            <span class="list-row-title bold">Umlage-Differenz</span>
+            <span class="list-row-sub">Kontrolle Abrechnungs-Genauigkeit</span>
+          </span>
+          <span class="list-row-val ${Math.abs(cp.umlageDiff) <= 0.05 && cp.bkGesamt > 0 ? 'green' : ''}">${fmtEuro(cp.umlageDiff)}</span>
+        </div>
+        <button type="button" class="list-row" onclick="switchTab('beleg')">
+          <span class="squircle ${cp.offeneEigenbelege > 0 ? 'orange' : 'green'}">${ICONS.tag}</span>
+          <span class="list-row-main">
+            <span class="list-row-title bold">Offene Eigenbelege</span>
+            <span class="list-row-sub">${cp.offeneEigenbelege > 0 ? 'Noch an Eigentümer erstatten' : 'Nichts offen'}</span>
+          </span>
+          <span class="list-row-val ${cp.offeneEigenbelege > 0 ? 'orange' : 'green'}">${fmtEuro(cp.offeneEigenbelege)}</span>
+          <span class="chev">${ICONS.chev}</span>
+        </button>`;
+    } else {
+      cg.innerHTML = `<button type="button" class="list-row" onclick="switchTab('status')">
+        <span class="squircle blue">${ICONS.home}</span>
+        <span class="list-row-main"><span class="list-row-title bold">Jahresend-Zählerstände</span></span>
+        <span class="list-row-val">${st.allDone}/${st.allTotal}</span>
+        <span class="chev">${ICONS.chev}</span>
+      </button>`;
+    }
+
+    // 7. Footnote
+    const fn = document.getElementById('syncFootnoteCockpit');
+    if (cache.updatedAt) {
+      const dt = new Date(cache.updatedAt);
+      const tStr = `${dt.toLocaleDateString('de-DE')} ${dt.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}`;
+      fn.innerHTML = queue.length === 0 ? `${ICONS.checkCircle} <span>Synchronisiert · ${tStr}</span>` : `<span>Letzter Stand · ${tStr}</span>`;
+    } else fn.textContent = 'Noch nicht synchronisiert';
+  }
+
+  window.scrollToCockpitMieten = function () {
+    const el = document.getElementById('cockpitMietenWrap');
+    if (el && !el.classList.contains('hidden')) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  window.triggerBankSync = async function () {
+    if (bankSyncing) return;
+    if (!navigator.onLine) { showToast('Keine Verbindung'); return; }
+    bankSyncing = true;
+    renderCockpit();
+    try {
+      const data = await apiPost({ action: 'sync_bank' });
+      mergeServerState(data);
+      const sr = data.syncResult || {};
+      haptic();
+      showToast(sr.imported > 0 ? `${sr.imported} neue Umsätze geladen` : 'Alles aktuell (0 neue)');
+    } catch (err) {
+      showToast(err && err.message ? err.message : 'Bank-Sync fehlgeschlagen');
+    } finally {
+      bankSyncing = false;
+      renderCockpit();
+      updateHeader();
+    }
+  };
+
   function renderStatus() {
     // 1. Hero Activity Ring Widget
     const ys = cache.yearStatus;
@@ -2556,7 +2899,7 @@
   function updateSaveButton() {
     const wrap = document.getElementById('fabWrap');
     const btn = document.getElementById('fabBtn');
-    if (activeTab === 'status') { wrap.classList.remove('visible'); return; }
+    if (activeTab === 'cockpit' || activeTab === 'status') { wrap.classList.remove('visible'); return; }
 
     if (activeTab === 'beleg') {
       const amt = parseNum(document.getElementById('belegBetrag').value);
@@ -2968,10 +3311,12 @@
 
   // Tab & Selection Navigation
   function renderActiveTab() {
+    document.getElementById('tab-cockpit').classList.toggle('hidden', activeTab !== 'cockpit');
     document.getElementById('tab-keller').classList.toggle('hidden', activeTab !== 'keller');
     document.getElementById('tab-wohnung').classList.toggle('hidden', activeTab !== 'wohnung');
     document.getElementById('tab-beleg').classList.toggle('hidden', activeTab !== 'beleg');
     document.getElementById('tab-status').classList.toggle('hidden', activeTab !== 'status');
+    if (activeTab === 'cockpit') renderCockpit();
     if (activeTab === 'keller') renderKeller();
     if (activeTab === 'wohnung') renderWohnung();
     if (activeTab === 'beleg') renderBeleg();
@@ -3023,6 +3368,7 @@
     if (Array.isArray(data.recentReadings)) cache.recentReadings = data.recentReadings;
     if (data.checklist) cache.checklist = data.checklist;
     if (data.yearStatus) cache.yearStatus = data.yearStatus;
+    if (data.cockpit) cache.cockpit = data.cockpit;
     if (Array.isArray(data.recentBelege)) cache.recentBelege = data.recentBelege;
     cache.updatedAt = data.serverTime || new Date().toISOString();
     saveJson(STORAGE_CACHE, cache);
