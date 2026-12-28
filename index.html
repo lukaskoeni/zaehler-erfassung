@@ -1139,38 +1139,16 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Status Activity Ring Hero */
-    .hero-stats {
-      display: flex;
-      align-items: center;
-      gap: 18px;
-      padding: 18px 18px 16px;
+    /* Cockpit Financial Hero (clean, no duplicate Activity Ring) */
+    .hero-card {
+      padding: 16px 16px 15px;
     }
-    .ring-wrap {
-      position: relative;
-      width: 78px;
-      height: 78px;
-      flex-shrink: 0;
-    }
-    .ring-wrap svg { width: 78px; height: 78px; transform: rotate(-90deg); display: block; }
-    .ring-center {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      font-variant-numeric: tabular-nums;
-    }
-    .ring-center b { font-size: 17px; font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; }
-    .ring-center span { font-size: 10px; font-weight: 600; color: var(--label-2); margin-top: 1px; }
-    .hero-right { flex: 1; min-width: 0; }
     .hero-year-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
-      margin-bottom: 10px;
+      gap: 8px;
+      margin-bottom: 14px;
     }
     .hero-year {
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
@@ -1187,19 +1165,92 @@
     }
     .ampel-pill.ok { background: var(--green-soft); color: var(--green-text); }
     .ampel-pill.warn { background: var(--orange-soft); color: var(--orange-text); }
+    .ampel-pill.info { background: var(--blue-soft); color: var(--blue); }
     .hero-kpis {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      gap: 12px;
+    }
+    .hero-kpi { min-width: 0; }
+    .hero-kpi-lbl {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--label-2);
+      margin-bottom: 3px;
     }
     .hero-kpi b {
       display: block;
-      font-size: 17px;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+      font-size: 22px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.025em;
+      line-height: 1.12;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .hero-kpi span { display: block; font-size: 11.5px; color: var(--label-2); }
+    .hero-kpi-sub {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--label-2);
+      margin-top: 3px;
+    }
+    .hero-kpi-sub.ok { color: var(--green-text); font-weight: 600; }
+    .hero-kpi-sub.warn { color: var(--orange-text); font-weight: 600; }
+    .hero-footer-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 12px;
+      font-size: 13.5px;
+    }
+    .hero-footer-row::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: var(--sep);
+      transform: scaleY(var(--hairline-scale));
+      transform-origin: 0 0;
+    }
+    .hero-footer-row span { color: var(--label-2); font-weight: 500; }
+    .hero-footer-row b { font-weight: 700; font-variant-numeric: tabular-nums; }
+    .collapse-text {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .collapse-sub {
+      font-size: 12.5px;
+      color: var(--label-2);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .prog-pill {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: var(--r-pill);
+      background: var(--fill-tertiary);
+      color: var(--label-2);
+      font-variant-numeric: tabular-nums;
+    }
+    .prog-pill.ok {
+      background: var(--green-soft);
+      color: var(--green-text);
+    }
 
     .sync-footnote {
       text-align: center;
@@ -1288,7 +1339,7 @@
     .tabbar-track {
       position: relative;
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       height: 100%;
     }
     .tab-lens {
@@ -1296,7 +1347,7 @@
       top: 0;
       bottom: 0;
       left: 0;
-      width: 20%;
+      width: 25%;
       border-radius: 27px;
       background: var(--lg-lens);
       box-shadow: var(--lg-lens-shadow);
@@ -1584,9 +1635,9 @@
   <!-- Floating Top Chrome (unboxed native iOS 26 scrolled title) -->
   <div class="floating-nav">
     <div class="floating-nav-inner">
-      <div id="compactTitle" class="compact-title">Keller</div>
+      <div id="compactTitle" class="compact-title">Cockpit</div>
       <div class="nav-orb-group">
-        <button type="button" id="btnRefresh" class="liquid-glass sm nav-orb" aria-label="Aktualisieren">
+        <button type="button" id="btnRefresh" class="liquid-glass sm nav-orb" aria-label="Sheet aktualisieren">
           <svg class="ic md" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
         </button>
         <button type="button" id="btnSettings" class="liquid-glass sm nav-orb" aria-label="Einstellungen">
@@ -1604,7 +1655,7 @@
       <span aria-hidden="true">·</span>
       <span id="statusText">Bereit</span>
     </div>
-    <h1 id="largeTitle" class="large-title">Keller</h1>
+    <h1 id="largeTitle" class="large-title">Cockpit</h1>
   </header>
 
   <main>
@@ -1622,14 +1673,12 @@
 
     <div id="postSaveBanner" class="notice-card accent hidden"></div>
 
-    <!-- TAB: KELLER -->
     <!-- TAB: COCKPIT (Status Startseite) -->
     <section id="tab-cockpit" class="tab-view">
       <div id="cockpitQueueSlot"></div>
       <div class="group" id="cockpitHeroCard"></div>
-      <div class="kpi-grid" id="cockpitKpiGrid"></div>
 
-      <div id="cockpitMietenWrap">
+      <div id="cockpitMietenWrap" class="hidden">
         <div class="sec-head">
           <span class="sec-lbl">Mieteingänge (±7 Tage)</span>
         </div>
@@ -1642,51 +1691,44 @@
       <div class="group" id="cockpitBankGroup"></div>
 
       <div class="sec-head">
-        <span class="sec-lbl">Jahresabschluss &amp; Prüfung</span>
+        <span class="sec-lbl">Jahresabschluss &amp; Aufgaben</span>
       </div>
       <div class="group" id="cockpitChecksGroup"></div>
 
       <div class="sync-footnote" id="syncFootnoteCockpit"></div>
     </section>
 
-    <section id="tab-keller" class="tab-view hidden">
-      <div class="ctx-strip">
-        <div class="ctx-pills" id="ctxKeller"></div>
-        <div id="miniRingKeller"></div>
-      </div>
-
-      <div class="group" id="kellerMeters"></div>
-
-      <div class="sec-head">
-        <span class="sec-lbl">Weitere Zähler</span>
-      </div>
-      <div class="group">
-        <button type="button" class="collapse-head" id="toggleKellerStromBtn" onclick="toggleKellerStrom()" aria-expanded="false">
-          <span class="squircle yellow">
-            <svg class="ic sq" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-          </span>
-          <span class="collapse-title">Wohnungs-Strom im Keller</span>
-          <span id="kellerStromBadge" class="collapse-badge">0/4</span>
-          <span id="kellerStromChev" class="chev">
-            <svg class="ic sm" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
-          </span>
-        </button>
-        <div id="kellerStromWrap" class="collapse-body hidden"></div>
-      </div>
-    </section>
-
-    <!-- TAB: WOHNUNG -->
-    <section id="tab-wohnung" class="tab-view hidden">
-      <div class="liquid-glass sm lens-seg-shell" id="unitSegShell">
-        <div class="lens-seg-track" id="unitSegTrack"></div>
+    <!-- TAB: ZÄHLER (Keller & Wohnungen vereint) -->
+    <section id="tab-zaehler" class="tab-view hidden">
+      <div class="liquid-glass sm lens-seg-shell" id="scopeSegShell">
+        <div class="lens-seg-track" id="scopeSegTrack"></div>
       </div>
 
       <div class="ctx-strip">
-        <div class="ctx-pills" id="ctxWohnung"></div>
-        <div id="handoverPillSlot"></div>
+        <div class="ctx-pills" id="ctxZaehler"></div>
+        <div id="zaehlerCtxRight"></div>
       </div>
 
-      <div class="group" id="wohnungMeters"></div>
+      <div class="group" id="zaehlerMeters"></div>
+
+      <div id="kellerStromSection">
+        <div class="sec-head">
+          <span class="sec-lbl">Weitere Zähler</span>
+        </div>
+        <div class="group">
+          <button type="button" class="collapse-head" id="toggleKellerStromBtn" onclick="toggleKellerStrom()" aria-expanded="false">
+            <span class="squircle yellow">
+              <svg class="ic sq" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            </span>
+            <span class="collapse-title">Wohnungs-Strom im Keller</span>
+            <span id="kellerStromBadge" class="collapse-badge">0/4</span>
+            <span id="kellerStromChev" class="chev">
+              <svg class="ic sm" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </span>
+          </button>
+          <div id="kellerStromWrap" class="collapse-body hidden"></div>
+        </div>
+      </div>
     </section>
 
     <!-- TAB: BELEG (Apple Wallet / Cash style) -->
@@ -1768,14 +1810,13 @@
       <div class="group" id="belegeList"></div>
     </section>
 
-    <!-- TAB: ÜBERSICHT (Apple Health / Home Cockpit) -->
-    <section id="tab-status" class="tab-view hidden">
-      <div class="group" id="yearStatusCard"></div>
-
+    <!-- TAB: VERLAUF (Checkliste & Protokoll) -->
+    <section id="tab-verlauf" class="tab-view hidden">
       <div id="queueSlot"></div>
 
-      <div class="sec-head">
+      <div class="sec-head tight">
         <span class="sec-lbl">Ablese-Checkliste</span>
+        <span id="checklistProgressPill" class="prog-pill">0/0</span>
       </div>
       <div class="group" id="checklistGroup"></div>
 
@@ -1805,23 +1846,17 @@
     <nav class="liquid-glass tabbar" role="tablist" aria-label="Navigation">
       <div class="tabbar-track" id="tabbarTrack" style="--tab-idx:0;">
         <div class="tab-lens"></div>
-        <!-- Cockpit: gauge / square.grid.2x2 -->
+        <!-- Cockpit: square.grid.2x2 -->
         <button type="button" class="tab-btn active" data-tab="cockpit" role="tab" onclick="switchTab('cockpit')">
           <svg class="ic ic-outline" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7.2" height="7.2" rx="2"/><rect x="13.3" y="3.5" width="7.2" height="7.2" rx="2"/><rect x="3.5" y="13.3" width="7.2" height="7.2" rx="2"/><rect x="13.3" y="13.3" width="7.2" height="7.2" rx="2"/></svg>
           <svg class="ic fill ic-filled" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2.4"/><rect x="13" y="3" width="8" height="8" rx="2.4"/><rect x="3" y="13" width="8" height="8" rx="2.4"/><rect x="13" y="13" width="8" height="8" rx="2.4"/></svg>
           <span class="tab-lbl">Cockpit</span>
         </button>
-        <!-- Keller: house / house.fill -->
-        <button type="button" class="tab-btn" data-tab="keller" role="tab" onclick="switchTab('keller')">
-          <svg class="ic ic-outline" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/><path d="M9.5 21v-6a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v6"/></svg>
-          <svg class="ic fill ic-filled" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12.63 2.46a1 1 0 0 0-1.26 0l-9 7.45A1 1 0 0 0 3 11.68V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-8.32a1 1 0 0 0 .63-1.77l-9-7.45ZM10 14.5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1V21h-4v-6.5Z"/></svg>
-          <span class="tab-lbl">Keller</span>
-        </button>
-        <!-- Wohnung: key / key.fill -->
-        <button type="button" class="tab-btn" data-tab="wohnung" role="tab" onclick="switchTab('wohnung')">
-          <svg class="ic ic-outline" viewBox="0 0 24 24"><circle cx="8" cy="15.5" r="4.2"/><path d="m11.1 12.4 8.9-8.9"/><path d="m17.3 6.2 2.9 2.9"/><path d="m14.8 8.7 2.4 2.4"/></svg>
-          <svg class="ic fill ic-filled" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M18.9 2.4a1.1 1.1 0 0 1 1.56 0l1.14 1.14a1.1 1.1 0 0 1 0 1.56l-.88.88 1.25 1.25a1.1 1.1 0 0 1 0 1.56l-1.56 1.56a1.1 1.1 0 0 1-1.56 0l-.58-.58-.86.86.6.6a1.1 1.1 0 0 1 0 1.56l-1.3 1.3a1.1 1.1 0 0 1-1.56 0l-.6-.6-1.95 1.95a5.5 5.5 0 1 1-2.75-2.75L18.9 2.4ZM6.2 15.6a2 2 0 1 0 2.83 2.83 2 2 0 0 0-2.83-2.83Z"/></svg>
-          <span class="tab-lbl">Wohnung</span>
+        <!-- Zähler: gauge.medium / gauge.with.dots -->
+        <button type="button" class="tab-btn" data-tab="zaehler" role="tab" onclick="switchTab('zaehler')">
+          <svg class="ic ic-outline" viewBox="0 0 24 24"><path d="M5.2 18.2a8.5 8.5 0 1 1 13.6 0"/><path d="M12 13.5 16 9"/><circle cx="12" cy="14" r="1.4"/></svg>
+          <svg class="ic fill ic-filled" viewBox="0 0 24 24"><path d="M12 3.2A9.3 9.3 0 0 0 4.6 18.1a1.2 1.2 0 0 0 1.67.23l1.3-1.02a1 1 0 0 0 .18-1.36 5.9 5.9 0 1 1 8.5 0 1 1 0 0 0 .18 1.36l1.3 1.02a1.2 1.2 0 0 0 1.67-.23A9.3 9.3 0 0 0 12 3.2Zm4.7 5.3a.95.95 0 0 0-1.34-.08l-3.05 2.74a2.35 2.35 0 1 0 1.8 1.9l2.67-3.22a.95.95 0 0 0-.08-1.34Z"/></svg>
+          <span class="tab-lbl">Zähler</span>
         </button>
         <!-- Beleg: receipt / receipt.fill -->
         <button type="button" class="tab-btn" data-tab="beleg" role="tab" onclick="switchTab('beleg')">
@@ -1829,11 +1864,11 @@
           <svg class="ic fill ic-filled" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.5 2.75a.75.75 0 0 1 1.14-.64L7 2.93l1.36-.82a.75.75 0 0 1 .78 0l1.36.82 1.36-.82a.75.75 0 0 1 .78 0l1.36.82 1.36-.82a.75.75 0 0 1 .78 0l1.36.82 1.36-.82a.75.75 0 0 1 1.14.64v18.5a.75.75 0 0 1-1.14.64L17 21.07l-1.36.82a.75.75 0 0 1-.78 0l-1.36-.82-1.36.82a.75.75 0 0 1-.78 0L10 21.07l-1.36.82a.75.75 0 0 1-.78 0L6.5 21.07l-.86.82a.75.75 0 0 1-1.14-.64V2.75ZM8.5 8.5a.9.9 0 0 0 0 1.8h7a.9.9 0 0 0 0-1.8h-7Zm0 4a.9.9 0 0 0 0 1.8h4.5a.9.9 0 0 0 0-1.8H8.5Z"/></svg>
           <span class="tab-lbl">Beleg</span>
         </button>
-        <!-- Zähler: chart.bar / chart.bar.fill -->
-        <button type="button" class="tab-btn" data-tab="status" role="tab" onclick="switchTab('status')">
-          <svg class="ic ic-outline" viewBox="0 0 24 24"><path d="M4 19.5h16"/><rect x="5.5" y="11.5" width="3.2" height="8" rx="1"/><rect x="10.4" y="6" width="3.2" height="13.5" rx="1"/><rect x="15.3" y="9.5" width="3.2" height="10" rx="1"/></svg>
-          <svg class="ic fill ic-filled" viewBox="0 0 24 24"><rect x="4.8" y="10.8" width="4" height="9.2" rx="1.4"/><rect x="10" y="4.8" width="4" height="15.2" rx="1.4"/><rect x="15.2" y="8.8" width="4" height="11.2" rx="1.4"/><rect x="3.5" y="19.2" width="17" height="1.6" rx="0.8"/></svg>
-          <span class="tab-lbl">Zähler</span>
+        <!-- Verlauf: checklist / list.bullet.clipboard -->
+        <button type="button" class="tab-btn" data-tab="verlauf" role="tab" onclick="switchTab('verlauf')">
+          <svg class="ic ic-outline" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3.2"/><path d="M8.5 9.5l1.5 1.5 3-3"/><path d="M15 9.5h1.5"/><path d="M8.5 15l1.5 1.5 3-3"/><path d="M15 15h1.5"/></svg>
+          <svg class="ic fill ic-filled" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M7.2 3.2A4 4 0 0 0 3.2 7.2v9.6a4 4 0 0 0 4 4h9.6a4 4 0 0 0 4-4V7.2a4 4 0 0 0-4-4H7.2Zm6.1 4.6a.9.9 0 0 1 .05 1.27l-3.05 3.3a.9.9 0 0 1-1.3.03L7.45 10.9a.9.9 0 1 1 1.25-1.3l.92.88 2.4-2.6a.9.9 0 0 1 1.28-.08Zm1.9.7a.9.9 0 0 0 0 1.8h2a.9.9 0 0 0 0-1.8h-2Zm-1.9 5a.9.9 0 0 1 .05 1.27l-3.05 3.3a.9.9 0 0 1-1.3.03l-1.55-1.5a.9.9 0 1 1 1.25-1.3l.92.88 2.4-2.6a.9.9 0 0 1 1.28-.08Zm1.9.7a.9.9 0 0 0 0 1.8h2a.9.9 0 0 0 0-1.8h-2Z"/></svg>
+          <span class="tab-lbl">Verlauf</span>
           <span id="queueBadge" class="tab-badge hidden">0</span>
         </button>
       </div>
@@ -1936,7 +1971,7 @@
         <button type="button" class="sheet-btn" onclick="saveSettings()">Speichern &amp; Laden</button>
         <button type="button" class="sheet-btn secondary" onclick="shareSetupLink()">Setup-Link teilen</button>
       </div>
-      <div class="group-note" style="text-align:center;">v5 · Liquid Glass · Alle Daten bleiben lokal auf diesem Gerät.</div>
+      <div class="group-note" style="text-align:center;">v7 · Liquid Glass · Alle Daten bleiben lokal auf diesem Gerät.</div>
     </div>
   </div>
 
@@ -1999,8 +2034,8 @@
 
   const DEFAULT_UNITS = ['EG', 'OG1', 'OG2Süd', 'OG2Nord'];
   const DEFAULT_PAYERS = ['GbR-Konto', 'Person 1', 'Person 2'];
-  const TAB_ORDER = ['cockpit', 'keller', 'wohnung', 'beleg', 'status'];
-  const TAB_TITLES = { cockpit: 'Cockpit', keller: 'Keller', wohnung: 'Wohnung', beleg: 'Beleg', status: 'Zähler' };
+  const TAB_ORDER = ['cockpit', 'zaehler', 'beleg', 'verlauf'];
+  const TAB_TITLES = { cockpit: 'Cockpit', zaehler: 'Zähler', beleg: 'Beleg', verlauf: 'Verlauf' };
   const MODAL_IDS = ['metaSheet', 'catSheet', 'detailSheet', 'settingsSheet', 'actionSheet', 'lightbox', 'copySheet'];
 
   const ANLASS_OPTIONS = [
@@ -2088,7 +2123,8 @@
 
   let activeTab = 'cockpit';
   let bankSyncing = false;
-  let selectedUnit = (cache.units && cache.units[0]) || 'EG';
+  let cockpitMietenExpanded = false;
+  let selectedScope = 'Keller';
   let savedLastPayer = '';
   try { savedLastPayer = localStorage.getItem(STORAGE_LAST_PAYER) || ''; } catch (_) {}
   let selectedPayer = savedLastPayer || (cache.payers && cache.payers[0]) || 'GbR-Konto';
@@ -2097,11 +2133,7 @@
   let historyMode = 'recent';
 
   const yeInit = getSmartYearEndInfo();
-  const metaState = {
-    keller: { datum: todayIso(), anlass: yeInit.inAutoWindow ? 'Jahreswechsel' : 'Ablesung' },
-    wohnung: { datum: todayIso(), anlass: yeInit.inAutoWindow ? 'Jahreswechsel' : 'Ablesung' },
-  };
-  let metaEditingScope = 'keller';
+  const tourMeta = { datum: todayIso(), anlass: yeInit.inAutoWindow ? 'Jahreswechsel' : 'Ablesung' };
 
   let inputsState = {};
   let belegPhotoBase64 = '';
@@ -2191,6 +2223,12 @@
 
   function mKey(einheit, typ) { return `${einheit}|${typ}`; }
   function getUnits() { return Array.isArray(cache.units) && cache.units.length ? cache.units : DEFAULT_UNITS; }
+  function getScopes() { return ['Keller'].concat(getUnits()); }
+  function shortScopeLabel(s) {
+    if (s === 'OG2Süd') return 'OG2S';
+    if (s === 'OG2Nord') return 'OG2N';
+    return s;
+  }
   function getPayers() { return Array.isArray(cache.payers) && cache.payers.length ? cache.payers : DEFAULT_PAYERS; }
   function catMeta(val) { return ALL_CATEGORIES.find((c) => c.value === val) || ALL_CATEGORIES[ALL_CATEGORIES.length - 1]; }
 
@@ -2225,26 +2263,6 @@
     </svg>`;
   }
 
-  function heroRingSvg(done, total) {
-    const pct = total > 0 ? Math.round((done / total) * 100) : 0;
-    const r = 32;
-    const c = 2 * Math.PI * r;
-    const off = c * (1 - Math.max(0, Math.min(100, pct)) / 100);
-    return `<div class="ring-wrap">
-      <svg viewBox="0 0 78 78">
-        <defs>
-          <linearGradient id="actGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="var(--blue)"/>
-            <stop offset="100%" stop-color="var(--green)"/>
-          </linearGradient>
-        </defs>
-        <circle cx="39" cy="39" r="${r}" fill="none" stroke="var(--fill-tertiary)" stroke-width="8"/>
-        <circle cx="39" cy="39" r="${r}" fill="none" stroke="${pct >= 100 ? 'var(--green)' : 'url(#actGrad)'}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${c.toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}" style="transition:stroke-dashoffset .55s cubic-bezier(.32,.72,0,1);"/>
-      </svg>
-      <div class="ring-center"><b>${done}/${total}</b><span>${pct}%</span></div>
-    </div>`;
-  }
-
   function resizeAmountInput() {
     const inp = document.getElementById('belegBetrag');
     const mir = document.getElementById('amountMirror');
@@ -2256,7 +2274,7 @@
 
   function updateHeader() {
     document.getElementById('appObjekt').textContent = cache.objekt || 'Zähler & Belege';
-    const title = TAB_TITLES[activeTab] || 'Keller';
+    const title = TAB_TITLES[activeTab] || 'Cockpit';
     document.getElementById('largeTitle').textContent = title;
     document.getElementById('compactTitle').textContent = title;
     document.getElementById('setupBanner').classList.toggle('hidden', Boolean(cfg.apiUrl && cfg.pin));
@@ -2282,42 +2300,39 @@
     document.getElementById('btnRefresh').classList.toggle('spin', on);
   }
 
-  function renderCtxStrip(scope) {
-    const ms = metaState[scope];
-    const target = document.getElementById(scope === 'keller' ? 'ctxKeller' : 'ctxWohnung');
+  function renderCtxStrip() {
+    const target = document.getElementById('ctxZaehler');
+    const tinted = tourMeta.anlass !== 'Ablesung' || tourMeta.datum !== todayIso();
     target.innerHTML =
-      `<button type="button" class="liquid-glass sm ctx-pill" onclick="openMetaSheet('${scope}')">${ICONS.calendar} ${escapeHtml(formatIsoShort(ms.datum))}</button>` +
-      `<button type="button" class="liquid-glass sm ctx-pill ${ms.anlass !== 'Ablesung' ? 'tint' : ''}" onclick="openMetaSheet('${scope}')">${escapeHtml(ms.anlass)}</button>`;
+      `<button type="button" class="liquid-glass sm ctx-pill ${tinted ? 'tint' : ''}" onclick="openMetaSheet()">${ICONS.calendar} ${escapeHtml(formatIsoShort(tourMeta.datum))} · ${escapeHtml(tourMeta.anlass)}</button>`;
 
-    if (scope === 'keller') {
-      const slot = document.getElementById('miniRingKeller');
-      if (cache.checklist && Object.keys(cache.checklist).length) {
-        const st = getStats();
-        const pct = st.allTotal ? Math.round((st.allDone / st.allTotal) * 100) : 0;
-        slot.innerHTML = `<button type="button" class="liquid-glass sm ring-pill" onclick="onMiniRingTap()">${miniRingSvg(pct)}<span>${st.allDone}/${st.allTotal}</span></button>`;
-      } else slot.innerHTML = '';
+    const right = document.getElementById('zaehlerCtxRight');
+    if (selectedScope !== 'Keller' && tourMeta.anlass === 'Übergabe') {
+      right.innerHTML = `<button type="button" class="pill-cta" onclick="openHandoverPreview(false)" style="display:inline-flex;align-items:center;gap:5px;padding:7px 12px;font-size:13px;">${ICONS.share} Teilen</button>`;
+    } else if (cache.checklist && Object.keys(cache.checklist).length) {
+      const st = getStats();
+      const pct = st.allTotal ? Math.round((st.allDone / st.allTotal) * 100) : 0;
+      right.innerHTML = `<button type="button" class="liquid-glass sm ring-pill" onclick="onMiniRingTap()">${miniRingSvg(pct)}<span>${st.allDone}/${st.allTotal}</span></button>`;
     } else {
-      const slot = document.getElementById('handoverPillSlot');
-      slot.innerHTML = ms.anlass === 'Übergabe'
-        ? `<button type="button" class="pill-cta" onclick="openHandoverPreview(false)" style="display:inline-flex;align-items:center;gap:5px;padding:7px 12px;font-size:13px;">${ICONS.share} Teilen</button>`
-        : '';
+      right.innerHTML = '';
     }
   }
 
   window.onMiniRingTap = function () {
     const st = getStats();
-    if (st.missingUnits.length) jumpToUnit(st.missingUnits[0]);
-    else switchTab('status');
+    if (st.zDone < st.zTotal) { selectScope('Keller'); return; }
+    if (st.missingUnits.length) { selectScope(st.missingUnits[0]); return; }
+    switchTab('verlauf');
   };
 
   function renderPostSaveBanner() {
     const el = document.getElementById('postSaveBanner');
-    if (!postSaveBanner) { el.classList.add('hidden'); return; }
+    if (activeTab !== 'zaehler' || !postSaveBanner) { el.classList.add('hidden'); return; }
     el.classList.remove('hidden');
-    if (postSaveBanner.kind === 'nextUnit') {
+    if (postSaveBanner.kind === 'nextScope') {
       el.innerHTML = `
-        <span style="min-width:0;"><b>${escapeHtml(postSaveBanner.savedUnit)} gespeichert.</b> Weiter im Rundgang:</span>
-        <button type="button" class="pill-cta" onclick="jumpToUnit('${escapeAttr(postSaveBanner.nextUnit)}')">${escapeHtml(postSaveBanner.nextUnit)} ›</button>`;
+        <span style="min-width:0;"><b>${escapeHtml(postSaveBanner.savedScope)} gespeichert.</b> Weiter im Rundgang:</span>
+        <button type="button" class="pill-cta" onclick="selectScope('${escapeAttr(postSaveBanner.nextScope)}')">${escapeHtml(shortScopeLabel(postSaveBanner.nextScope))} ›</button>`;
     } else if (postSaveBanner.kind === 'handover') {
       el.innerHTML = `
         <span style="min-width:0;"><b>Übergabe ${escapeHtml(postSaveBanner.einheit)} gespeichert.</b></span>
@@ -2326,18 +2341,17 @@
   }
 
   function getVisibleMeters(tab) {
-    if (tab === 'keller') {
+    if (tab !== 'zaehler') return [];
+    if (selectedScope === 'Keller') {
+      if (!kellerStromOpen) return KELLER_METERS.slice();
       const strom = getUnits().map((u) => ({
         einheit: u, typ: 'Strom Wohnung', label: `Strom ${u}`, icon: 'bolt', tone: 'yellow', mass: 'kWh', decimals: 0, maxJump: 12000,
       }));
       return KELLER_METERS.concat(strom);
     }
-    if (tab === 'wohnung') {
-      return WOHNUNG_METER_DEFS.map((d) => ({
-        einheit: selectedUnit, typ: d.typ, label: d.label, icon: d.icon, tone: d.tone, mass: d.mass, decimals: d.decimals, maxJump: d.maxJump,
-      }));
-    }
-    return [];
+    return WOHNUNG_METER_DEFS.map((d) => ({
+      einheit: selectedScope, typ: d.typ, label: d.label, icon: d.icon, tone: d.tone, mass: d.mass, decimals: d.decimals, maxJump: d.maxJump,
+    }));
   }
 
   function buildFeedback(m, prev, st) {
@@ -2404,44 +2418,57 @@
       </div>`;
   }
 
-  function renderKeller() {
-    renderCtxStrip('keller');
-    const strom = getUnits().map((u) => ({
-      einheit: u, typ: 'Strom Wohnung', label: `Strom ${u}`, icon: 'bolt', tone: 'yellow', mass: 'kWh', decimals: 0, maxJump: 12000,
-    }));
-    const total = kellerStromOpen ? KELLER_METERS.length + strom.length : KELLER_METERS.length;
-    document.getElementById('kellerMeters').innerHTML = KELLER_METERS.map((m, i) => renderMeterRow(m, i, total)).join('');
-
+  function renderZaehler() {
+    const scopes = getScopes();
+    if (!scopes.includes(selectedScope)) selectedScope = 'Keller';
+    const sIdx = Math.max(0, scopes.indexOf(selectedScope));
     const cl = cache.checklist || {};
-    const stromDone = strom.filter((m) => cl[mKey(m.einheit, m.typ)]?.yearEndDone).length;
-    const badge = document.getElementById('kellerStromBadge');
-    badge.textContent = `${stromDone}/${strom.length}`;
-    badge.classList.toggle('done', strom.length > 0 && stromDone === strom.length);
-
-    const wrap = document.getElementById('kellerStromWrap');
-    wrap.innerHTML = strom.map((m, i) => renderMeterRow(m, KELLER_METERS.length + i, total)).join('');
-    wrap.classList.toggle('hidden', !kellerStromOpen);
-    document.getElementById('kellerStromChev').classList.toggle('open', kellerStromOpen);
-    document.getElementById('toggleKellerStromBtn').setAttribute('aria-expanded', String(kellerStromOpen));
-  }
-
-  function renderWohnung() {
-    const units = getUnits();
-    if (!units.includes(selectedUnit)) selectedUnit = units[0];
-    const uIdx = Math.max(0, units.indexOf(selectedUnit));
-    const cl = cache.checklist || {};
-    const track = document.getElementById('unitSegTrack');
-    track.style.setProperty('--cols', String(units.length));
-    track.style.setProperty('--idx', String(uIdx));
-    track.innerHTML = `<div class="lens-indicator"></div>` + units.map((u) => {
-      const done = WOHNUNG_METER_DEFS.filter((d) => cl[mKey(u, d.typ)]?.yearEndDone).length;
-      const dotCls = done === WOHNUNG_METER_DEFS.length ? 'done' : done > 0 ? 'partial' : '';
-      return `<button type="button" class="lens-btn ${u === selectedUnit ? 'active' : ''}" onclick="selectUnit('${escapeAttr(u)}')"><span class="u-dot ${dotCls}"></span><span class="lbl-txt">${escapeHtml(u)}</span></button>`;
+    const track = document.getElementById('scopeSegTrack');
+    track.style.setProperty('--cols', String(scopes.length));
+    track.style.setProperty('--idx', String(sIdx));
+    track.innerHTML = `<div class="lens-indicator"></div>` + scopes.map((s) => {
+      let done = 0;
+      let total = 4;
+      if (s === 'Keller') {
+        total = KELLER_METERS.length;
+        done = KELLER_METERS.filter((m) => cl[mKey(m.einheit, m.typ)]?.yearEndDone).length;
+      } else {
+        total = WOHNUNG_METER_DEFS.length;
+        done = WOHNUNG_METER_DEFS.filter((d) => cl[mKey(s, d.typ)]?.yearEndDone).length;
+      }
+      const dotCls = done === total ? 'done' : done > 0 ? 'partial' : '';
+      return `<button type="button" class="lens-btn ${s === selectedScope ? 'active' : ''}" onclick="selectScope('${escapeAttr(s)}')"><span class="u-dot ${dotCls}"></span><span class="lbl-txt">${escapeHtml(shortScopeLabel(s))}</span></button>`;
     }).join('');
 
-    renderCtxStrip('wohnung');
-    const meters = getVisibleMeters('wohnung');
-    document.getElementById('wohnungMeters').innerHTML = meters.map((m, i) => renderMeterRow(m, i, meters.length)).join('');
+    renderCtxStrip();
+
+    const kellerSec = document.getElementById('kellerStromSection');
+    if (selectedScope === 'Keller') {
+      const strom = getUnits().map((u) => ({
+        einheit: u, typ: 'Strom Wohnung', label: `Strom ${u}`, icon: 'bolt', tone: 'yellow', mass: 'kWh', decimals: 0, maxJump: 12000,
+      }));
+      const total = kellerStromOpen ? KELLER_METERS.length + strom.length : KELLER_METERS.length;
+      document.getElementById('zaehlerMeters').innerHTML = KELLER_METERS.map((m, i) => renderMeterRow(m, i, total)).join('');
+
+      const stromDone = strom.filter((m) => cl[mKey(m.einheit, m.typ)]?.yearEndDone).length;
+      const typedHidden = !kellerStromOpen
+        ? strom.filter((m) => { const s = inputsState[mKey(m.einheit, m.typ)]; return s && s.raw.trim() !== ''; }).length
+        : 0;
+      const badge = document.getElementById('kellerStromBadge');
+      badge.textContent = typedHidden > 0 ? `${typedHidden} offen · ${stromDone}/${strom.length}` : `${stromDone}/${strom.length}`;
+      badge.classList.toggle('done', typedHidden === 0 && strom.length > 0 && stromDone === strom.length);
+
+      const wrap = document.getElementById('kellerStromWrap');
+      wrap.innerHTML = strom.map((m, i) => renderMeterRow(m, KELLER_METERS.length + i, total)).join('');
+      wrap.classList.toggle('hidden', !kellerStromOpen);
+      document.getElementById('kellerStromChev').classList.toggle('open', kellerStromOpen);
+      document.getElementById('toggleKellerStromBtn').setAttribute('aria-expanded', String(kellerStromOpen));
+      kellerSec.classList.remove('hidden');
+    } else {
+      const meters = getVisibleMeters('zaehler');
+      document.getElementById('zaehlerMeters').innerHTML = meters.map((m, i) => renderMeterRow(m, i, meters.length)).join('');
+      kellerSec.classList.add('hidden');
+    }
   }
 
   function renderBeleg() {
@@ -2528,78 +2555,63 @@
       </div>`;
     } else qs.innerHTML = '';
 
-    // 2. Hero Status Card
+    // 2. Clean Financial Hero Card (no duplicated ring, no misleading 0 € BK mid-year)
     const hero = document.getElementById('cockpitHeroCard');
     const jahr = (cp && cp.jahr) || (ys && ys.jahr) || new Date().getFullYear();
-    const ready = cp ? Boolean(cp.pdfReady) : Boolean(ys && String(ys.statusText || '').includes('Bereit'));
-    const aktMieter = cp ? cp.aktiveMieter : getUnits().length;
-    if (!cp && !ys) {
-      hero.innerHTML = `<div class="group-pad"><span class="list-row-sub">Noch kein Status geladen. Ziehe nach unten zum Aktualisieren.</span></div>`;
-    } else {
-      hero.innerHTML = `
-        <div class="hero-stats">
-          ${heroRingSvg(st.allDone, st.allTotal)}
-          <div class="hero-right">
-            <div class="hero-year-row">
-              <span class="hero-year">Jahr ${jahr}</span>
-              <span class="ampel-pill ${ready ? 'ok' : 'warn'}">${ready ? 'Bereit' : 'Prüfen'}</span>
-            </div>
-            <div class="hero-kpis">
-              <div class="hero-kpi"><b>${aktMieter}</b><span>Aktive Mieter</span></div>
-              <div class="hero-kpi"><b>${fmtNum(cp ? cp.bkGesamt : (ys ? ys.gesamtkosten : 0), 0)} €</b><span>BK Gesamt</span></div>
-            </div>
-          </div>
-        </div>`;
-    }
-
-    // 3. 2×2 Bento KPI Grid
-    const grid = document.getElementById('cockpitKpiGrid');
     if (!cp) {
-      grid.innerHTML = `
-        <div class="group group-pad" style="grid-column:1 / -1;">
-          <div class="list-row-title bold">Cockpit-Update bereit</div>
-          <div class="list-row-sub" style="white-space:normal;margin-top:4px;">Aktualisiere einmalig Code.gs (Neue Version) in Apps Script, damit Mieten, Anlage V &amp; Bank-Sync hier live erscheinen.</div>
-        </div>`;
+      hero.innerHTML = `<div class="group-pad">
+        <div class="list-row-title bold">Cockpit-Update bereit</div>
+        <div class="list-row-sub" style="white-space:normal;margin-top:4px;">Aktualisiere einmalig Code.gs (Neue Version) in Apps Script, damit Mieten, Anlage V &amp; Bank-Sync hier live erscheinen.</div>
+      </div>`;
     } else {
+      const needsCheck = cp.mietAbwCount > 0 || cp.offeneBankBuchungen > 0;
+      const pillCls = cp.pdfReady ? 'ok' : (needsCheck ? 'warn' : 'info');
+      const pillTxt = cp.pdfReady ? 'Bereit' : (needsCheck ? 'Prüfen' : 'Laufend');
+
       const mietenOk = Math.abs(cp.mietenIst - cp.mietenSoll) <= 0.01 && cp.mietenSoll > 0;
       const mietenFut = cp.mietenSoll === 0;
-      const mietenSub = mietenFut ? 'Noch nicht fällig' : (mietenOk ? '✅ Exakt' : `Diff: ${fmtNum(cp.mietenIst - cp.mietenSoll, 0)} €`);
+      const mietenSub = mietenFut ? 'Noch nicht fällig' : (mietenOk ? '✓ Exakt' : `Diff: ${fmtNum(cp.mietenIst - cp.mietenSoll, 0)} €`);
       const mietenCls = mietenFut ? '' : (mietenOk ? 'ok' : 'warn');
 
-      const fin = ys ? ys.finaleCount : Math.max(0, 13 - cp.offeneKosten);
-      const ges = ys ? ys.gesamtCount : 13;
-      const openK = cp.offeneKosten;
-      const bkBelegeSub = cp.offeneEigenbelege > 0 ? `${fmtNum(cp.offeneEigenbelege, 0)} € Belege offen` : 'Alle Belege erstattet';
+      const bkFooter = cp.bkGesamt > 0
+        ? `<div class="hero-footer-row"><span>Betriebskosten final</span><b>${fmtEuro(cp.bkGesamt)}</b></div>`
+        : '';
 
-      grid.innerHTML = `
-        <button type="button" class="kpi-card" onclick="scrollToCockpitMieten()">
-          <span class="kpi-top"><span class="squircle mini green">${ICONS.checkSq}</span><span class="kpi-lbl">Mieten (Ist)</span></span>
-          <span class="kpi-val">${fmtNum(cp.mietenIst, 0)} €</span>
-          <span class="kpi-sub ${mietenCls}">${escapeHtml(mietenSub)}</span>
-        </button>
-        <div class="kpi-card" style="cursor:default;">
-          <span class="kpi-top"><span class="squircle mini indigo">${ICONS.building}</span><span class="kpi-lbl">Anlage V</span></span>
-          <span class="kpi-val">${fmtNum(cp.anlageVUeberschuss, 0)} €</span>
-          <span class="kpi-sub">Überschuss (vorl.)</span>
-        </div>
-        <button type="button" class="kpi-card" onclick="openOpenCostsSheet()">
-          <span class="kpi-top"><span class="squircle mini orange">${ICONS.receipt}</span><span class="kpi-lbl">Kosten Final</span></span>
-          <span class="kpi-val">${fin} / ${ges}</span>
-          <span class="kpi-sub ${openK === 0 ? 'ok' : 'warn'}">${openK === 0 ? 'Alle final' : `${openK} offen`}</span>
-        </button>
-        <button type="button" class="kpi-card" onclick="switchTab('beleg')">
-          <span class="kpi-top"><span class="squircle mini ${cp.offeneBankBuchungen > 0 ? 'red' : 'teal'}">${ICONS.tag}</span><span class="kpi-lbl">Bank &amp; Belege</span></span>
-          <span class="kpi-val">${cp.offeneBankBuchungen} offen</span>
-          <span class="kpi-sub ${cp.offeneEigenbelege > 0 ? 'warn' : 'ok'}">${escapeHtml(bkBelegeSub)}</span>
-        </button>`;
+      hero.innerHTML = `
+        <div class="hero-card">
+          <div class="hero-year-row">
+            <span class="hero-year">Jahr ${jahr}</span>
+            <span class="ampel-pill ${pillCls}">${pillTxt}</span>
+          </div>
+          <div class="hero-kpis">
+            <div class="hero-kpi">
+              <span class="hero-kpi-lbl">Mieten (Ist)</span>
+              <b>${fmtNum(cp.mietenIst, 0)} €</b>
+              <span class="hero-kpi-sub ${mietenCls}">${escapeHtml(mietenSub)}</span>
+            </div>
+            <div class="hero-kpi">
+              <span class="hero-kpi-lbl">Anlage V</span>
+              <b>${fmtNum(cp.anlageVUeberschuss, 0)} €</b>
+              <span class="hero-kpi-sub">Überschuss (vorl.)</span>
+            </div>
+          </div>
+          ${bkFooter}
+        </div>`;
     }
 
-    // 4. Mieteingänge (±7 Tage)
+    // 3. Mieteingänge (±7 Tage) — 1 compact green row when all OK, auto-open on warning
     const mWrap = document.getElementById('cockpitMietenWrap');
     const mList = document.getElementById('cockpitMietenList');
     if (cp && Array.isArray(cp.mietenListe) && cp.mietenListe.length) {
       mWrap.classList.remove('hidden');
-      mList.innerHTML = cp.mietenListe.map((m) => {
+      const hasWarning = cp.mietenListe.some((m) => String(m.status || '').includes('⚠️'));
+      const isOpen = hasWarning || cockpitMietenExpanded;
+      const allFuture = cp.mietenSoll === 0;
+      const sumTitle = hasWarning
+        ? 'Miet-Abweichung prüfen'
+        : (allFuture ? `Mieteingänge (${cp.mietenListe.length})` : `Alle ${cp.mietenListe.length} Mieten exakt`);
+      const sumTone = hasWarning ? 'orange' : (allFuture ? 'gray' : 'green');
+      const detailRows = cp.mietenListe.map((m) => {
         const s = String(m.status || '');
         const isOk = s.includes('✅');
         const isWarn = s.includes('⚠️');
@@ -2616,11 +2628,21 @@
           <span class="status-pill ${pillCls}">${escapeHtml(pillTxt)}</span>
         </div>`;
       }).join('');
+      mList.innerHTML = `
+        <button type="button" class="collapse-head" onclick="toggleCockpitMieten()" aria-expanded="${isOpen}">
+          <span class="squircle ${sumTone}">${hasWarning ? ICONS.key : ICONS.checkSq}</span>
+          <span class="collapse-text">
+            <span class="collapse-title">${escapeHtml(sumTitle)}</span>
+            <span class="collapse-sub">${fmtNum(cp.mietenIst, 0)} € / ${fmtNum(cp.mietenSoll, 0)} € Soll</span>
+          </span>
+          <span class="chev ${isOpen ? 'open' : ''}">${ICONS.chev}</span>
+        </button>
+        ${isOpen ? `<div class="collapse-body">${detailRows}</div>` : ''}`;
     } else {
       mWrap.classList.add('hidden');
     }
 
-    // 5. Bank-Sync (DKB)
+    // 4. Bank-Sync (DKB)
     const bs = (cp && cp.bankSync) || null;
     const bg = document.getElementById('cockpitBankGroup');
     if (!bs) {
@@ -2632,7 +2654,17 @@
         : 'Nicht verbunden';
       const connCls = !bs.connected ? 'orange' : (daysWarn ? 'red' : 'green');
       const syncDisabled = !bs.connected || !navigator.onLine || bankSyncing;
-      const syncLabel = bankSyncing ? '⏳ Synchronisiere DKB…' : 'Bank-Umsätze jetzt abrufen';
+      const syncLabel = bankSyncing ? '⏳ Synchronisiere DKB…' : 'DKB-Umsätze jetzt abrufen';
+      const openBankRow = cp && cp.offeneBankBuchungen > 0
+        ? `<div class="list-row static">
+            <span class="squircle red">${ICONS.tag}</span>
+            <span class="list-row-main">
+              <span class="list-row-title bold">Offene Bankbuchungen</span>
+              <span class="list-row-sub">Im Sheet kategorisieren</span>
+            </span>
+            <span class="list-row-val orange">${cp.offeneBankBuchungen} offen</span>
+          </div>`
+        : '';
       bg.innerHTML = `
         <div class="list-row static">
           <span class="squircle ${bs.connected ? (daysWarn ? 'orange' : 'green') : 'gray'}">${ICONS.shield}</span>
@@ -2650,53 +2682,59 @@
           </span>
           <span class="list-row-val ${bs.triggerActive ? 'green' : ''}">${bs.triggerActive ? 'Aktiv' : 'Aus'}</span>
         </div>
+        ${openBankRow}
         <button type="button" class="list-row no-icon full-sep" ${syncDisabled ? 'disabled' : ''} onclick="triggerBankSync()">
           <span class="list-row-main"><span class="list-row-title bold blue ${syncDisabled ? 'disabled' : ''}">${syncLabel}</span></span>
           <span class="chev">${ICONS.chev}</span>
         </button>`;
     }
 
-    // 6. Jahresabschluss & Plausibilität
+    // 5. Jahresabschluss & Aufgaben (each item strictly once)
     const cg = document.getElementById('cockpitChecksGroup');
     if (cp) {
+      const fin = ys ? ys.finaleCount : Math.max(0, 13 - cp.offeneKosten);
+      const ges = ys ? ys.gesamtCount : 13;
+      const umlageRow = (cp.bkGesamt > 0 || Math.abs(cp.umlageDiff) > 0.05)
+        ? `<div class="list-row static">
+            <span class="squircle ${Math.abs(cp.umlageDiff) <= 0.05 ? 'green' : 'orange'}">${ICONS.checkSq}</span>
+            <span class="list-row-main">
+              <span class="list-row-title bold">Umlage-Differenz</span>
+              <span class="list-row-sub">Kontrolle Abrechnungs-Genauigkeit</span>
+            </span>
+            <span class="list-row-val ${Math.abs(cp.umlageDiff) <= 0.05 ? 'green' : 'orange'}">${fmtEuro(cp.umlageDiff)}</span>
+          </div>`
+        : '';
       cg.innerHTML = `
         <button type="button" class="list-row" onclick="openOpenCostsSheet()">
           <span class="squircle ${cp.offeneKosten === 0 ? 'green' : 'orange'}">${ICONS.receipt}</span>
           <span class="list-row-main">
             <span class="list-row-title bold">Kostenpositionen</span>
-            <span class="list-row-sub">${cp.offeneKosten === 0 ? 'Alle auf Final' : `${cp.offeneKosten} Position(en) noch offen`}</span>
+            <span class="list-row-sub">${fin} / ${ges} final</span>
           </span>
           <span class="list-row-val ${cp.offeneKosten === 0 ? 'green' : 'orange'}">${cp.offeneKosten === 0 ? 'OK' : `${cp.offeneKosten} offen`}</span>
           <span class="chev">${ICONS.chev}</span>
         </button>
-        <button type="button" class="list-row" onclick="switchTab('status')">
+        <button type="button" class="list-row" onclick="switchTab('verlauf')">
           <span class="squircle ${st.allDone === st.allTotal && st.allTotal > 0 ? 'green' : 'blue'}">${ICONS.home}</span>
           <span class="list-row-main">
             <span class="list-row-title bold">Jahresend-Zählerstände</span>
-            <span class="list-row-sub">Wärmepumpe: ${fmtNum(cp.wpKwh, 0)} kWh · 0-Verbräuche: ${cp.nullVerbrauch}</span>
+            <span class="list-row-sub">WP: ${fmtNum(cp.wpKwh, 0)} kWh · 0-Verbräuche: ${cp.nullVerbrauch}</span>
           </span>
           <span class="list-row-val ${st.allDone === st.allTotal && st.allTotal > 0 ? 'green' : ''}">${st.allDone}/${st.allTotal}</span>
           <span class="chev">${ICONS.chev}</span>
         </button>
-        <div class="list-row static">
-          <span class="squircle ${Math.abs(cp.umlageDiff) <= 0.05 && cp.bkGesamt > 0 ? 'green' : 'gray'}">${ICONS.checkSq}</span>
-          <span class="list-row-main">
-            <span class="list-row-title bold">Umlage-Differenz</span>
-            <span class="list-row-sub">Kontrolle Abrechnungs-Genauigkeit</span>
-          </span>
-          <span class="list-row-val ${Math.abs(cp.umlageDiff) <= 0.05 && cp.bkGesamt > 0 ? 'green' : ''}">${fmtEuro(cp.umlageDiff)}</span>
-        </div>
         <button type="button" class="list-row" onclick="switchTab('beleg')">
           <span class="squircle ${cp.offeneEigenbelege > 0 ? 'orange' : 'green'}">${ICONS.tag}</span>
           <span class="list-row-main">
             <span class="list-row-title bold">Offene Eigenbelege</span>
-            <span class="list-row-sub">${cp.offeneEigenbelege > 0 ? 'Noch an Eigentümer erstatten' : 'Nichts offen'}</span>
+            <span class="list-row-sub">${cp.offeneEigenbelege > 0 ? 'Noch erstatten' : 'Nichts offen'}</span>
           </span>
           <span class="list-row-val ${cp.offeneEigenbelege > 0 ? 'orange' : 'green'}">${fmtEuro(cp.offeneEigenbelege)}</span>
           <span class="chev">${ICONS.chev}</span>
-        </button>`;
+        </button>
+        ${umlageRow}`;
     } else {
-      cg.innerHTML = `<button type="button" class="list-row" onclick="switchTab('status')">
+      cg.innerHTML = `<button type="button" class="list-row" onclick="switchTab('verlauf')">
         <span class="squircle blue">${ICONS.home}</span>
         <span class="list-row-main"><span class="list-row-title bold">Jahresend-Zählerstände</span></span>
         <span class="list-row-val">${st.allDone}/${st.allTotal}</span>
@@ -2704,18 +2742,18 @@
       </button>`;
     }
 
-    // 7. Footnote
+    // 6. Footnote
     const fn = document.getElementById('syncFootnoteCockpit');
     if (cache.updatedAt) {
       const dt = new Date(cache.updatedAt);
       const tStr = `${dt.toLocaleDateString('de-DE')} ${dt.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}`;
-      fn.innerHTML = queue.length === 0 ? `${ICONS.checkCircle} <span>Synchronisiert · ${tStr}</span>` : `<span>Letzter Stand · ${tStr}</span>`;
+      fn.innerHTML = queue.length === 0 ? `${ICONS.checkCircle} <span>Sheet synchronisiert · ${tStr}</span>` : `<span>Letzter Stand · ${tStr}</span>`;
     } else fn.textContent = 'Noch nicht synchronisiert';
   }
 
-  window.scrollToCockpitMieten = function () {
-    const el = document.getElementById('cockpitMietenWrap');
-    if (el && !el.classList.contains('hidden')) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  window.toggleCockpitMieten = function () {
+    cockpitMietenExpanded = !cockpitMietenExpanded;
+    renderCockpit();
   };
 
   window.triggerBankSync = async function () {
@@ -2738,40 +2776,10 @@
     }
   };
 
-  function renderStatus() {
-    // 1. Hero Activity Ring Widget
-    const ys = cache.yearStatus;
+  function renderVerlauf() {
     const st = getStats();
-    const card = document.getElementById('yearStatusCard');
-    if (!ys) {
-      card.innerHTML = `<div class="group-pad"><span class="list-row-sub">Noch kein Jahresstatus geladen. Ziehe nach unten zum Aktualisieren.</span></div>`;
-    } else {
-      const ready = String(ys.statusText || '').includes('Bereit');
-      const openCount = (ys.offenePositionen || []).length;
-      const openRow = openCount > 0
-        ? `<button type="button" class="list-row full-sep no-icon" style="border-top:0.5px solid var(--sep);" onclick="openOpenCostsSheet()">
-             <span class="list-row-main"><span class="list-row-title">${openCount} offene Kostenposition${openCount === 1 ? '' : 'en'}</span></span>
-             <span class="chev">${ICONS.chev}</span>
-           </button>`
-        : '';
-      card.innerHTML = `
-        <div class="hero-stats">
-          ${heroRingSvg(st.allDone, st.allTotal)}
-          <div class="hero-right">
-            <div class="hero-year-row">
-              <span class="hero-year">Jahr ${ys.jahr}</span>
-              <span class="ampel-pill ${ready ? 'ok' : 'warn'}">${ready ? 'Bereit' : 'Offen'}</span>
-            </div>
-            <div class="hero-kpis">
-              <div class="hero-kpi"><b>${ys.finaleCount}/${ys.gesamtCount}</b><span>Kosten Final</span></div>
-              <div class="hero-kpi"><b>${fmtNum(ys.gesamtkosten, 0)} €</b><span>Gesamtkosten</span></div>
-            </div>
-          </div>
-        </div>
-        ${openRow}`;
-    }
 
-    // 2. Offline Queue
+    // 1. Offline Queue
     const qs = document.getElementById('queueSlot');
     if (queue.length === 0) qs.innerHTML = '';
     else {
@@ -2797,29 +2805,33 @@
         </button>`;
       }).join('');
       qs.innerHTML = `
-        <div class="sec-head">
+        <div class="sec-head tight">
           <span class="sec-lbl">Offline-Warteschlange (${queue.length})</span>
           <button type="button" class="sec-action" onclick="syncQueue()">Jetzt senden</button>
         </div>
         <div class="group">${rows}</div>`;
     }
 
-    // 3. Interactive Checklist
+    // 2. Interactive Checklist with right-aligned progress pill
+    const pill = document.getElementById('checklistProgressPill');
+    pill.textContent = `${st.allDone}/${st.allTotal}`;
+    pill.classList.toggle('ok', st.allTotal > 0 && st.allDone === st.allTotal);
+
     const cl = cache.checklist || {};
     const groups = [{
-      name: 'Zentral Haus', tab: 'keller', unit: '', icon: 'home', tone: 'orange',
+      name: 'Zentral Haus', scope: 'Keller', icon: 'home', tone: 'orange',
       items: KELLER_METERS.map((m) => ({ typ: m.typ, short: m.typ.replace('Strom ', '').replace(' Zentral', '') })),
     }];
     for (const u of getUnits()) {
       groups.push({
-        name: u, tab: 'wohnung', unit: u, icon: 'key', tone: 'blue',
+        name: u, scope: u, icon: 'key', tone: 'blue',
         items: WOHNUNG_METER_DEFS.map((d) => ({ typ: d.typ, short: d.typ.replace(' Wohnung', '') })),
       });
     }
     document.getElementById('checklistGroup').innerHTML = groups.map((g) => {
       const missing = g.items.filter((it) => !cl[mKey(g.name, it.typ)]?.yearEndDone).map((it) => it.short);
       const isDone = missing.length === 0;
-      return `<button type="button" class="list-row" onclick="jumpFromChecklist('${g.tab}', '${escapeAttr(g.unit)}')">
+      return `<button type="button" class="list-row" onclick="jumpToScope('${escapeAttr(g.scope)}')">
         <span class="squircle ${isDone ? 'green' : g.tone}">${isDone ? ICONS.checkSq : ICONS[g.icon]}</span>
         <span class="list-row-main">
           <span class="list-row-title bold">${escapeHtml(g.name)}</span>
@@ -2830,7 +2842,7 @@
       </button>`;
     }).join('');
 
-    // 4. Recent Entries vs Grouped All Latest
+    // 3. Recent Entries vs Grouped All Latest
     const hTrack = document.getElementById('historySegTrack');
     hTrack.style.setProperty('--idx', historyMode === 'recent' ? '0' : '1');
     hTrack.querySelectorAll('.lens-btn').forEach((b, i) => b.classList.toggle('active', (i === 0) === (historyMode === 'recent')));
@@ -2887,19 +2899,19 @@
       }
     }
 
-    // 5. Calm sync footnote
+    // 4. Calm sync footnote
     const fn = document.getElementById('syncFootnote');
     if (cache.updatedAt) {
       const dt = new Date(cache.updatedAt);
       const tStr = `${dt.toLocaleDateString('de-DE')} ${dt.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}`;
-      fn.innerHTML = queue.length === 0 ? `${ICONS.checkCircle} <span>Synchronisiert · ${tStr}</span>` : `<span>Letzter Stand · ${tStr}</span>`;
+      fn.innerHTML = queue.length === 0 ? `${ICONS.checkCircle} <span>Sheet synchronisiert · ${tStr}</span>` : `<span>Letzter Stand · ${tStr}</span>`;
     } else fn.textContent = 'Noch nicht synchronisiert';
   }
 
   function updateSaveButton() {
     const wrap = document.getElementById('fabWrap');
     const btn = document.getElementById('fabBtn');
-    if (activeTab === 'cockpit' || activeTab === 'status') { wrap.classList.remove('visible'); return; }
+    if (activeTab === 'cockpit' || activeTab === 'verlauf') { wrap.classList.remove('visible'); return; }
 
     if (activeTab === 'beleg') {
       const amt = parseNum(document.getElementById('belegBetrag').value);
@@ -3053,9 +3065,8 @@
     }
   };
 
-  window.openMetaSheet = function (scope) {
-    metaEditingScope = scope;
-    document.getElementById('metaDateInput').value = metaState[scope].datum;
+  window.openMetaSheet = function () {
+    document.getElementById('metaDateInput').value = tourMeta.datum;
     const ye = getSmartYearEndInfo();
     const dBtn = document.getElementById('metaDec31Btn');
     dBtn.textContent = ye.label;
@@ -3065,7 +3076,7 @@
   };
 
   function renderMetaAnlassList() {
-    const cur = metaState[metaEditingScope].anlass;
+    const cur = tourMeta.anlass;
     document.getElementById('metaAnlassList').innerHTML = ANLASS_OPTIONS.map((o) => `
       <button type="button" class="list-row no-icon" onclick="selectMetaAnlass('${o.val}')">
         <span class="list-row-main">
@@ -3078,21 +3089,21 @@
 
   window.onMetaDateChange = function (val) {
     if (!val) return;
-    metaState[metaEditingScope].datum = val;
-    renderCtxStrip(metaEditingScope);
+    tourMeta.datum = val;
+    renderCtxStrip();
   };
   window.setMetaQuickDate = function (mode) {
     const ye = getSmartYearEndInfo();
-    if (mode === 'today') metaState[metaEditingScope].datum = todayIso();
-    else { metaState[metaEditingScope].datum = ye.dec31Iso; metaState[metaEditingScope].anlass = 'Jahreswechsel'; }
-    document.getElementById('metaDateInput').value = metaState[metaEditingScope].datum;
+    if (mode === 'today') tourMeta.datum = todayIso();
+    else { tourMeta.datum = ye.dec31Iso; tourMeta.anlass = 'Jahreswechsel'; }
+    document.getElementById('metaDateInput').value = tourMeta.datum;
     renderMetaAnlassList();
-    renderCtxStrip(metaEditingScope);
+    renderCtxStrip();
   };
   window.selectMetaAnlass = function (val) {
-    metaState[metaEditingScope].anlass = val;
+    tourMeta.anlass = val;
     renderMetaAnlassList();
-    renderCtxStrip(metaEditingScope);
+    renderCtxStrip();
   };
 
   window.openCategoryPicker = function () {
@@ -3128,6 +3139,11 @@
     const fotoBtn = b.fotoUrl
       ? `<a href="${escapeAttr(b.fotoUrl)}" target="_blank" rel="noopener" class="sheet-btn secondary" style="text-decoration:none;">Foto in Drive öffnen</a>`
       : '';
+    const toggleBtn = b.erstattet === 'Nein'
+      ? `<button type="button" class="sheet-btn" onclick="toggleBelegErstattet('${escapeAttr(b.id)}', 'Ja')">${ICONS.check} Als erstattet markieren</button>`
+      : b.erstattet === 'Ja'
+        ? `<button type="button" class="sheet-btn secondary" onclick="toggleBelegErstattet('${escapeAttr(b.id)}', 'Nein')">Wieder als offen markieren</button>`
+        : '';
     openDetail(catMeta(b.kostenart).short, `
       <div class="group">
         <div class="list-row no-icon static"><span class="list-row-main"><span class="list-row-title">Betrag</span></span><span class="list-row-val strong">${fmtEuro(b.betrag)}</span></div>
@@ -3138,9 +3154,25 @@
         ${b.notiz ? `<div class="list-row no-icon static"><span class="list-row-main"><span class="list-row-title">Notiz</span><span class="list-row-sub" style="white-space:normal;">${escapeHtml(b.notiz)}</span></span></div>` : ''}
       </div>
       <div class="sheet-stack">
+        ${toggleBtn}
         ${fotoBtn}
         <button type="button" class="sheet-btn destructive" onclick="closeSheet('detailSheet'); confirmDeleteBeleg('${escapeAttr(b.id)}');">Beleg löschen</button>
       </div>`);
+  };
+
+  window.toggleBelegErstattet = async function (id, nextState) {
+    if (!id) return;
+    if (!navigator.onLine) { showToast('Erfordert Internet'); return; }
+    try {
+      const data = await apiPost({ action: 'set_beleg_erstattet', id, erstattet: nextState });
+      mergeServerState(data);
+      closeSheet('detailSheet');
+      haptic();
+      showToast(nextState === 'Ja' ? 'Als erstattet markiert' : 'Wieder als offen markiert');
+      renderActiveTab();
+    } catch (err) {
+      showToast('Fehler: ' + (err.message || err));
+    }
   };
 
   window.openReadingDetail = function (idx) {
@@ -3177,8 +3209,8 @@
   };
 
   function buildHandoverText(useSnapshot) {
-    let unit = selectedUnit;
-    let datum = metaState.wohnung.datum || todayIso();
+    let unit = selectedScope !== 'Keller' ? selectedScope : (getUnits()[0] || 'EG');
+    let datum = tourMeta.datum || todayIso();
     const lines = [];
     if (useSnapshot && lastHandoverSnap) {
       unit = lastHandoverSnap.einheit;
@@ -3312,15 +3344,13 @@
   // Tab & Selection Navigation
   function renderActiveTab() {
     document.getElementById('tab-cockpit').classList.toggle('hidden', activeTab !== 'cockpit');
-    document.getElementById('tab-keller').classList.toggle('hidden', activeTab !== 'keller');
-    document.getElementById('tab-wohnung').classList.toggle('hidden', activeTab !== 'wohnung');
+    document.getElementById('tab-zaehler').classList.toggle('hidden', activeTab !== 'zaehler');
     document.getElementById('tab-beleg').classList.toggle('hidden', activeTab !== 'beleg');
-    document.getElementById('tab-status').classList.toggle('hidden', activeTab !== 'status');
+    document.getElementById('tab-verlauf').classList.toggle('hidden', activeTab !== 'verlauf');
     if (activeTab === 'cockpit') renderCockpit();
-    if (activeTab === 'keller') renderKeller();
-    if (activeTab === 'wohnung') renderWohnung();
+    if (activeTab === 'zaehler') renderZaehler();
     if (activeTab === 'beleg') renderBeleg();
-    if (activeTab === 'status') renderStatus();
+    if (activeTab === 'verlauf') renderVerlauf();
     renderPostSaveBanner();
     updateSaveButton();
     updateHeader();
@@ -3331,23 +3361,17 @@
     renderActiveTab();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
-  window.selectUnit = function (u) {
-    selectedUnit = u;
+  window.selectScope = function (s) {
+    selectedScope = s;
     postSaveBanner = null;
-    renderWohnung();
+    renderZaehler();
     renderPostSaveBanner();
     updateSaveButton();
   };
-  window.jumpToUnit = function (u) {
-    selectedUnit = u;
-    activeTab = 'wohnung';
+  window.jumpToScope = function (s) {
+    selectedScope = s;
+    activeTab = 'zaehler';
     postSaveBanner = null;
-    renderActiveTab();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-  window.jumpFromChecklist = function (tab, unit) {
-    if (unit) selectedUnit = unit;
-    activeTab = tab;
     renderActiveTab();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -3356,8 +3380,8 @@
     try { localStorage.setItem(STORAGE_LAST_PAYER, p); } catch (_) {}
     renderBeleg();
   };
-  window.toggleKellerStrom = function () { kellerStromOpen = !kellerStromOpen; renderKeller(); };
-  window.setHistoryMode = function (mode) { historyMode = mode; renderStatus(); };
+  window.toggleKellerStrom = function () { kellerStromOpen = !kellerStromOpen; renderZaehler(); updateSaveButton(); };
+  window.setHistoryMode = function (mode) { historyMode = mode; renderVerlauf(); };
 
   // API & Offline Sync
   function mergeServerState(data) {
@@ -3397,7 +3421,7 @@
       if (!data.ok) throw new Error(data.error || 'Ladefehler');
       mergeServerState(data);
       renderActiveTab();
-      if (showFeedback) showToast('Aktualisiert');
+      if (showFeedback) showToast('Sheet-Daten aktualisiert');
     } catch (err) {
       document.getElementById('statusDot').className = 'status-dot error';
       document.getElementById('statusText').textContent = 'Fehler';
@@ -3407,15 +3431,21 @@
     }
   }
 
-  function setPostSaveHint(tabNow, unitNow, anlass, entries, datum) {
-    if (tabNow === 'wohnung' && anlass === 'Übergabe') {
-      lastHandoverSnap = { einheit: unitNow, datum, items: entries.map((e) => ({ typ: e.typ, stand: e.stand, mass: e.mass })) };
-      postSaveBanner = { kind: 'handover', einheit: unitNow };
+  function setPostSaveHint(scopeNow, anlass, entries, datum) {
+    if (scopeNow !== 'Keller' && anlass === 'Übergabe') {
+      lastHandoverSnap = { einheit: scopeNow, datum, items: entries.map((e) => ({ typ: e.typ, stand: e.stand, mass: e.mass })) };
+      postSaveBanner = { kind: 'handover', einheit: scopeNow };
       return;
     }
-    if (tabNow === 'wohnung') {
-      const next = getStats().missingUnits.find((u) => u !== unitNow);
-      if (next) { postSaveBanner = { kind: 'nextUnit', savedUnit: unitNow, nextUnit: next }; return; }
+    const st = getStats();
+    const nextUnit = st.missingUnits.find((u) => u !== scopeNow);
+    if (nextUnit) {
+      postSaveBanner = { kind: 'nextScope', savedScope: scopeNow, nextScope: nextUnit };
+      return;
+    }
+    if (scopeNow !== 'Keller' && st.zDone < st.zTotal) {
+      postSaveBanner = { kind: 'nextScope', savedScope: scopeNow, nextScope: 'Keller' };
+      return;
     }
     postSaveBanner = null;
   }
@@ -3424,18 +3454,16 @@
     if (!cfg.apiUrl || !cfg.pin) { openSettings(); return; }
     if (activeTab === 'beleg') { await saveBeleg(); return; }
 
-    const tabNow = activeTab;
-    const unitNow = selectedUnit;
-    const ms = metaState[tabNow];
-    if (!ms.datum) { showToast('Bitte Datum wählen'); return; }
+    const scopeNow = selectedScope;
+    if (!tourMeta.datum) { showToast('Bitte Datum wählen'); return; }
 
     const entries = [];
-    for (const m of getVisibleMeters(tabNow)) {
+    for (const m of getVisibleMeters(activeTab)) {
       const st = inputsState[mKey(m.einheit, m.typ)];
       if (!st || st.raw.trim() === '') continue;
       const v = parseNum(st.raw);
       if (!isFinite(v) || v < 0) continue;
-      entries.push({ datum: ms.datum, einheit: m.einheit, typ: m.typ, stand: v, mass: m.mass, anlass: ms.anlass, photoBase64: st.photoBase64 || '' });
+      entries.push({ datum: tourMeta.datum, einheit: m.einheit, typ: m.typ, stand: v, mass: m.mass, anlass: tourMeta.anlass, photoBase64: st.photoBase64 || '' });
     }
     if (!entries.length) return;
 
@@ -3444,7 +3472,7 @@
 
     if (!navigator.onLine) {
       enqueue(batch, clearFn);
-      setPostSaveHint(tabNow, unitNow, ms.anlass, entries, ms.datum);
+      setPostSaveHint(scopeNow, tourMeta.anlass, entries, tourMeta.datum);
       renderPostSaveBanner();
       return;
     }
@@ -3454,7 +3482,7 @@
       const data = await apiPost({ action: 'save_readings', entries });
       mergeServerState(data);
       clearFn();
-      setPostSaveHint(tabNow, unitNow, ms.anlass, entries, ms.datum);
+      setPostSaveHint(scopeNow, tourMeta.anlass, entries, tourMeta.datum);
       haptic();
       const foto = data.photosSaved ? ` · ${data.photosSaved} Foto(s)` : '';
       const skip = data.skippedDuplicates ? ` · ${data.skippedDuplicates} schon da` : '';
@@ -3462,7 +3490,7 @@
       renderActiveTab();
     } catch (_) {
       enqueue(batch, clearFn);
-      setPostSaveHint(tabNow, unitNow, ms.anlass, entries, ms.datum);
+      setPostSaveHint(scopeNow, tourMeta.anlass, entries, tourMeta.datum);
       renderPostSaveBanner();
     } finally {
       syncing = false; updateSaveButton(); updateHeader();
@@ -3533,7 +3561,7 @@
       queue.splice(idx, 1);
       saveJson(STORAGE_QUEUE, queue);
       updateHeader();
-      renderStatus();
+      renderActiveTab();
     });
   };
 
