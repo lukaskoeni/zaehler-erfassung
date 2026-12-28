@@ -2044,7 +2044,7 @@
     { val: 'Übergabe', desc: 'Ein- oder Auszug mit Protokoll zum Teilen' },
   ];
 
-  // Exact 13 Sheet cost categories
+  // Exact Sheet cost categories (14 BK + Instandhaltung/Verwaltung/Sonstiges)
   const ALL_CATEGORIES = [
     { value: 'Müllbeseitigung', short: 'Müll', desc: 'Grundgebühr & Müllmarken', tone: 'orange', icon: 'trash' },
     { value: 'Gebäudereinigung/Winterdienst', short: 'Reinigung', desc: 'Treppenhaus & Streusalz', tone: 'teal', icon: 'sparkle' },
@@ -2692,8 +2692,8 @@
     // 5. Jahresabschluss & Aufgaben (each item strictly once)
     const cg = document.getElementById('cockpitChecksGroup');
     if (cp) {
-      const fin = ys ? ys.finaleCount : Math.max(0, 13 - cp.offeneKosten);
-      const ges = ys ? ys.gesamtCount : 13;
+      const fin = ys ? ys.finaleCount : Math.max(0, 14 - cp.offeneKosten);
+      const ges = ys ? ys.gesamtCount : 14;
       const umlageRow = (cp.bkGesamt > 0 || Math.abs(cp.umlageDiff) > 0.05)
         ? `<div class="list-row static">
             <span class="squircle ${Math.abs(cp.umlageDiff) <= 0.05 ? 'green' : 'orange'}">${ICONS.checkSq}</span>
@@ -3406,7 +3406,11 @@
       body: JSON.stringify(Object.assign({ pin: cfg.pin }, payload)),
     });
     const data = await resp.json();
-    if (!data.ok) throw new Error(data.error || 'Anfrage fehlgeschlagen');
+    if (!data.ok) {
+      const err = new Error(data.error || 'Anfrage fehlgeschlagen');
+      err.isServerError = true;
+      throw err;
+    }
     return data;
   }
 
@@ -3488,7 +3492,11 @@
       const skip = data.skippedDuplicates ? ` · ${data.skippedDuplicates} schon da` : '';
       showToast(`${data.saved} gespeichert${foto}${skip}`);
       renderActiveTab();
-    } catch (_) {
+    } catch (err) {
+      if (err && err.isServerError) {
+        showToast('Fehler: ' + err.message, 4200);
+        return;
+      }
       enqueue(batch, clearFn);
       setPostSaveHint(scopeNow, tourMeta.anlass, entries, tourMeta.datum);
       renderPostSaveBanner();
@@ -3525,7 +3533,13 @@
       haptic();
       showToast(`Beleg gespeichert${data.photosSaved ? ' · mit Foto' : ''}`);
       renderActiveTab();
-    } catch (_) { enqueue(batch, clearFn); }
+    } catch (err) {
+      if (err && err.isServerError) {
+        showToast('Fehler: ' + err.message, 4200);
+        return;
+      }
+      enqueue(batch, clearFn);
+    }
     finally { syncing = false; updateSaveButton(); updateHeader(); }
   }
 
@@ -3583,6 +3597,7 @@
     if (syncing || !queue.length || !navigator.onLine || !cfg.apiUrl || !cfg.pin) return;
     syncing = true;
     let sent = 0;
+    let lastServerErr = '';
     const rem = [];
     for (const item of queue) {
       try {
@@ -3591,7 +3606,10 @@
           : await apiPost({ action: 'save_readings', entries: item.entries });
         mergeServerState(data);
         sent += data.saved || 0;
-      } catch (_) { rem.push(item); }
+      } catch (err) {
+        if (err && err.isServerError) lastServerErr = err.message;
+        rem.push(item);
+      }
     }
     queue = rem;
     saveJson(STORAGE_QUEUE, queue);
@@ -3599,7 +3617,7 @@
     updateHeader();
     renderActiveTab();
     if (sent > 0) showToast(`${sent} Offline-Eintrag/Einträge gesendet`);
-    else if (rem.length > 0) showToast('Synchronisation noch nicht möglich');
+    else if (rem.length > 0) showToast(lastServerErr ? 'Fehler: ' + lastServerErr : 'Synchronisation noch nicht möglich', 4200);
   };
 
   // Scroll collapse + Pull-to-Refresh + Escape key
