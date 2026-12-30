@@ -326,6 +326,33 @@
     }
     .nav-orb:active { transform: scale(0.9); }
 
+    .nav-save-pill {
+      height: 40px;
+      padding: 0 16px;
+      border-radius: var(--r-pill);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: var(--blue);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0, 122, 255, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+      transition: transform 0.16s var(--spring), background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+    }
+    .nav-save-pill:active:not(:disabled) { transform: scale(0.94); }
+    .nav-save-pill:disabled {
+      background: var(--glass-bg);
+      color: var(--label-3);
+      border-color: var(--glass-border);
+      box-shadow: none;
+      cursor: default;
+    }
+
     /* Large Title Area */
     .large-header {
       position: relative;
@@ -1012,6 +1039,37 @@
       flex-shrink: 0;
     }
 
+    .beleg-submit-wrap {
+      margin: 14px 0 4px;
+    }
+    .beleg-submit-btn {
+      width: 100%;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: var(--blue);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      padding: 15px 20px;
+      border-radius: 16px;
+      box-shadow: 0 10px 26px rgba(0, 122, 255, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.30);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.16s var(--spring), background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .beleg-submit-btn:active:not(:disabled) { transform: scale(0.98); }
+    .beleg-submit-btn:disabled {
+      background: var(--fill-secondary);
+      color: var(--label-3);
+      border-color: transparent;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
     .chip-scroll {
       display: flex;
       gap: 7px;
@@ -1637,6 +1695,7 @@
     <div class="floating-nav-inner">
       <div id="compactTitle" class="compact-title">Cockpit</div>
       <div class="nav-orb-group">
+        <button type="button" id="btnNavSaveBeleg" class="nav-save-pill hidden" onclick="saveCurrentTab()" disabled>Sichern</button>
         <button type="button" id="btnRefresh" class="liquid-glass sm nav-orb" aria-label="Sheet aktualisieren">
           <svg class="ic md" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
         </button>
@@ -1737,7 +1796,7 @@
         <div class="amount-hero-label">Betrag</div>
         <div class="amount-hero-row">
           <span id="amountMirror" class="amount-mirror" aria-hidden="true">0,00</span>
-          <input type="text" inputmode="decimal" enterkeyhint="done" id="belegBetrag" class="amount-hero-input" placeholder="0,00" oninput="onBelegAmountInput()" />
+          <input type="text" inputmode="decimal" enterkeyhint="done" id="belegBetrag" class="amount-hero-input" placeholder="0,00" oninput="onBelegAmountInput()" onkeydown="onBelegAmountKeydown(event)" />
           <span class="amount-hero-cur">€</span>
         </div>
       </div>
@@ -1799,8 +1858,12 @@
           <span class="list-row-main" style="flex:0 0 auto;">
             <span class="list-row-title">Notiz</span>
           </span>
-          <input type="text" id="belegNotiz" class="list-row-input" placeholder="Händler / Zweck" />
+          <input type="text" id="belegNotiz" class="list-row-input" placeholder="Händler / Zweck" enterkeyhint="done" onkeydown="onBelegNotizKeydown(event)" />
         </div>
+      </div>
+
+      <div class="beleg-submit-wrap">
+        <button type="button" id="belegSubmitBtn" class="beleg-submit-btn" onclick="saveCurrentTab()" disabled>Betrag eingeben</button>
       </div>
 
       <div class="sec-head">
@@ -2293,6 +2356,10 @@
     const tIdx = Math.max(0, TAB_ORDER.indexOf(activeTab));
     document.getElementById('tabbarTrack').style.setProperty('--tab-idx', String(tIdx));
     document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === activeTab));
+
+    const onBeleg = activeTab === 'beleg';
+    document.getElementById('btnNavSaveBeleg').classList.toggle('hidden', !onBeleg);
+    document.getElementById('btnRefresh').classList.toggle('hidden', onBeleg);
   }
 
   function setRefreshSpin(on) {
@@ -2914,12 +2981,21 @@
     if (activeTab === 'cockpit' || activeTab === 'verlauf') { wrap.classList.remove('visible'); return; }
 
     if (activeTab === 'beleg') {
+      wrap.classList.remove('visible');
       const amt = parseNum(document.getElementById('belegBetrag').value);
       const valid = isFinite(amt) && amt > 0;
-      wrap.classList.toggle('visible', valid || syncing);
-      btn.classList.remove('warn');
-      btn.disabled = !valid || syncing;
-      btn.textContent = syncing ? 'Speichere Beleg…' : `Beleg · ${fmtEuro(amt)} speichern`;
+      const submitBtn = document.getElementById('belegSubmitBtn');
+      const navBtn = document.getElementById('btnNavSaveBeleg');
+      if (submitBtn) {
+        submitBtn.disabled = !valid || syncing;
+        submitBtn.textContent = syncing
+          ? 'Speichere Beleg…'
+          : (valid ? `Beleg · ${fmtEuro(amt)} speichern` : 'Betrag eingeben');
+      }
+      if (navBtn) {
+        navBtn.disabled = !valid || syncing;
+        navBtn.textContent = syncing ? 'Speichere…' : 'Sichern';
+      }
       return;
     }
 
@@ -2994,6 +3070,19 @@
   window.onBelegAmountInput = function () {
     resizeAmountInput();
     updateSaveButton();
+  };
+
+  window.onBelegAmountKeydown = function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); }
+  };
+
+  window.onBelegNotizKeydown = function (e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      e.target.blur();
+      const btn = document.getElementById('belegSubmitBtn');
+      if (btn) btn.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
   };
 
   window.onPhotoSelected = async function (key, inp) {
@@ -3701,6 +3790,12 @@
     });
     bindScroll();
     bindPtr();
+    document.addEventListener('pointerdown', (e) => {
+      const el = document.activeElement;
+      if (!el || (el.tagName !== 'INPUT' && el.tagName !== 'TEXTAREA')) return;
+      if (e.target.closest('input, textarea, select, button, label, a')) return;
+      el.blur();
+    });
 
     // Preserve location.hash so Safari Home-Screen install inherits config
     const fromHash = parseMagicHash(location.hash);
